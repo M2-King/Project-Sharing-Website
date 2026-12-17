@@ -1,0 +1,98 @@
+---
+// A big condensed statement over faint lines of type made from the apps themselves.
+import BigTitle from './BigTitle.astro';
+import Icon from '../Icon.astro';
+import { getApps, platformsOf } from '../../lib/apps';
+import { PLATFORM_LABEL, pick, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const apps = getApps();
+const words = [
+  ...apps.flatMap((a) => [a.name, `v${a.latest.version}`, pick(a.tagline, 'en')]),
+  ...platformsOf(apps).map((p) => PLATFORM_LABEL[p]),
+  'SHA-256',
+  'Every version kept',
+  'Free download',
+];
+const lines = Array.from({ length: 7 }, (_, i) => {
+  const shift = (i * 3) % words.length;
+  return [...words.slice(shift), ...words.slice(0, shift)].join('  ·  ');
+});
+---
+<section class="st" id="statement">
+  <div class="st-texture" aria-hidden="true">
+    {lines.map((l, i) => <p class="display" style={`--k:${i}`}>{l} · {l}</p>)}
+  </div>
+  <div class="wrap st-in">
+    <BigTitle text={s.statement} size="lg" />
+    <p class="lead center reveal" style="--i:2">{s.heroIntro}</p>
+    <a class="pill pill--white pill--lg reveal" style="--i:3" href="#apps">
+      {s.browseApps}
+      <Icon name="arrow-down" size={18} />
+    </a>
+  </div>
+</section>
+
+<style>
+  .st {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(96px, 14vw, 180px);
+    isolation: isolate;
+  }
+  .st-texture {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1em;
+    opacity: 0.09;
+    -webkit-mask-image: radial-gradient(60% 70% at 50% 50%, #000 30%, transparent 85%);
+    mask-image: radial-gradient(60% 70% at 50% 50%, #000 30%, transparent 85%);
+  }
+  .st-texture p {
+    font-size: clamp(40px, 5vw, 72px);
+    white-space: nowrap;
+    line-height: 1;
+    transform: translateX(calc(var(--k) * -7%));
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .st-texture p {
+        animation-name: tex;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+      }
+      .st-texture p:nth-child(even) {
+        animation-direction: reverse;
+      }
+      @keyframes tex {
+        from {
+          translate: -6% 0;
+        }
+        to {
+          translate: 6% 0;
+        }
+      }
+    }
+  }
+  .st-in {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  .st-in :global(.bt) {
+    max-width: 14em;
+  }
+  .st-in .lead {
+    max-width: 34em;
+  }
+</style>

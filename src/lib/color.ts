@@ -1,16 +1,30 @@
-// Page colours for an app: taken from app.json "accent", or else from the icon's dominant colour.
-// "base" fills the top of the app page (dark enough for white text); "btn" is the round button.
+// Each app gets its own look without any setup:
+//  - main colour: app.json "accent", or the strongest colour in the icon
+//  - second colour: theme.accent2, or a second colour found in the icon, or the main hue shifted
+//  - motif behind the header: theme.mood, or one picked from the app's slug (stable)
+//  - title style: theme.title, or "condensed"
+// Everything here runs at build time.
 import path from 'node:path';
 import sharp from 'sharp';
 import type { App } from './apps';
+import { MOODS, type Mood, type TitleStyle } from './schema';
 
 export interface AppColors {
+  /** Deep colour for backgrounds (white text on it). */
   base: string;
+  /** Light colour for buttons, glows and highlights. */
   btn: string;
+  base2: string;
+  btn2: string;
   hue: number;
+  hue2: number;
+  mood: Mood;
+  title: TitleStyle;
+  /** CSS custom properties to put on the page. */
+  style: string;
 }
 
-const SITE_HUE = 220;
+const SITE_HUE = 255;
 const cache = new Map<string, Promise<AppColors>>();
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -36,33 +50,88 @@ function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const hsl = (h: number, s: number, l: number) => `hsl(${h.toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
+const hsl = (h: number, s: number, l: number) => `hsl(${(((h % 360) + 360) % 360).toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
+const hueDist = (a: number, b: number) => {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+};
 
-export function colorsFromRgb(r: number, g: number, b: number): AppColors {
-  let [h, s] = rgbToHsl(r, g, b);
-  if (s < 0.12) {
-    // A grey icon: use the site's blue so the page still has a colour.
-    h = SITE_HUE;
-    s = 0.32;
+/** Stable small number from a string, so an app always gets the same motif. */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+/** The two strongest hues in the icon (saturated pixels only). */
+async function iconHues(file: string): Promise<{ hue: number; sat: number }[]> {
+  const { data, info } = await sharp(file).resize(32, 32, { fit: 'cover' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const buckets = new Array(24).fill(0).map(() => ({ n: 0, sx: 0, sy: 0, sat: 0 }));
+  for (let i = 0; i < info.width * info.height; i++) {
+    const [h, s, l] = rgbToHsl(data[i * 3], data[i * 3 + 1], data[i * 3 + 2]);
+    if (s < 0.25 || l < 0.12 || l > 0.9) continue;
+    const b = buckets[Math.floor(h / 15) % 24];
+    b.n++;
+    b.sx += Math.cos((h * Math.PI) / 180);
+    b.sy += Math.sin((h * Math.PI) / 180);
+    b.sat += s;
   }
+  return buckets
+    .filter((b) => b.n >= 6)
+    .sort((a, b) => b.n - a.n)
+    .map((b) => ({ hue: ((Math.atan2(b.sy, b.sx) * 180) / Math.PI + 360) % 360, sat: b.sat / b.n }));
+}
+
+function build(h: number, s: number, h2: number, s2: number, mood: Mood, title: TitleStyle): AppColors {
+  const base = hsl(h, clamp(s, 0.35, 0.7), 0.34);
+  const btn = hsl(h, clamp(s, 0.55, 0.9), 0.72);
+  const base2 = hsl(h2, clamp(s2, 0.35, 0.7), 0.36);
+  const btn2 = hsl(h2, clamp(s2, 0.55, 0.9), 0.72);
   return {
+    base,
+    btn,
+    base2,
+    btn2,
     hue: h,
-    base: hsl(h, clamp(s, 0.32, 0.68), 0.36),
-    btn: hsl(h, clamp(s, 0.55, 0.9), 0.7),
+    hue2: h2,
+    mood,
+    title,
+    style: `--app-base:${base}; --app-btn:${btn}; --app-base2:${base2}; --app-btn2:${btn2}`,
   };
+}
+
+/** A theme from explicit colours, for the /themes reference page. */
+export function themeFromHex(accent: string, accent2: string, mood: Mood, title: TitleStyle = 'condensed'): AppColors {
+  const [h, s] = rgbToHsl(...hexToRgb(accent));
+  const [h2, s2] = rgbToHsl(...hexToRgb(accent2));
+  return build(h, s, h2, s2, mood, title);
 }
 
 export function appColors(app: App): Promise<AppColors> {
   let p = cache.get(app.slug);
   if (!p) {
     p = (async () => {
-      if (app.accent) return colorsFromRgb(...hexToRgb(app.accent));
+      const mood: Mood = app.theme.mood ?? MOODS[hash(app.slug) % MOODS.length];
+      const title: TitleStyle = app.theme.title ?? 'condensed';
+      let hues: { hue: number; sat: number }[] = [];
       try {
-        const { dominant } = await sharp(path.join(app.dir, app.icon)).stats();
-        return colorsFromRgb(dominant.r, dominant.g, dominant.b);
-      } catch {
-        return colorsFromRgb(90, 110, 160);
+        hues = await iconHues(path.join(app.dir, app.icon));
+      } catch {}
+      // Main colour
+      let h = SITE_HUE;
+      let s = 0.5;
+      if (app.accent) [h, s] = rgbToHsl(...hexToRgb(app.accent));
+      else if (hues[0]) ({ hue: h, sat: s } = hues[0]);
+      // Second colour
+      let h2: number;
+      let s2 = s;
+      if (app.theme.accent2) [h2, s2] = rgbToHsl(...hexToRgb(app.theme.accent2));
+      else {
+        const other = hues.find((x) => hueDist(x.hue, h) >= 35);
+        h2 = other ? other.hue : h + (hash(app.slug) % 2 ? 40 : -40);
+        if (other) s2 = other.sat;
       }
+      return build(h, s, h2, s2, mood, title);
     })();
     cache.set(app.slug, p);
   }

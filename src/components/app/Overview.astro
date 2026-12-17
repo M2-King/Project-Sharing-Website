@@ -1,4 +1,5 @@
 ---
+import BigTitle from '../hz/BigTitle.astro';
 import Icon from '../Icon.astro';
 import type { App } from '../../lib/apps';
 import { t, type Lang } from '../../lib/i18n';
@@ -12,8 +13,8 @@ const { app, lang, readme } = Astro.props;
 const s = t[lang];
 ---
 <section class="sec" id="overview" aria-labelledby="overview-title">
-  <div class="sec-head">
-    <h2 class="t-title" id="overview-title">{s.tabOverview}</h2>
+  <BigTitle text={s.tabOverview} id="overview-title" size="xl" class="sec-title" />
+  <div class="ov-links-row">
     {
       app.links.length > 0 && (
         <span class="links">
@@ -47,14 +48,17 @@ const s = t[lang];
   .links {
     display: flex;
     gap: 8px;
+    justify-content: center;
+    margin-bottom: 24px;
   }
   .intro {
-    max-width: 52em;
-    font-size: clamp(18px, 1.7vw, 22px);
+    max-width: 40em;
+    margin: 0 auto 40px;
+    text-align: center;
+    font-size: clamp(19px, 1.9vw, 24px);
     line-height: 1.5;
     font-weight: 500;
     color: var(--text);
-    margin-bottom: 24px;
   }
   .intro :global(code) {
     font-size: 0.8em;
@@ -65,19 +69,28 @@ const s = t[lang];
     gap: 12px;
   }
   .box {
-    background: var(--elev);
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--line);
     border-radius: var(--r-card);
-    padding: 20px 22px 22px;
+    padding: 24px 24px 26px;
     transition: background-color var(--dur-1) var(--ease);
   }
   .box:hover {
-    background: #262626;
+    background: var(--glass-2);
   }
   .box-title {
-    font-size: 18px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: 26px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    margin-bottom: 14px;
+  }
+  :global(:lang(zh)) .box-title {
+    font-family: var(--font);
     font-weight: 800;
-    letter-spacing: -0.01em;
-    margin-bottom: 10px;
+    font-size: 20px;
   }
   .box .prose {
     font-size: 15px;

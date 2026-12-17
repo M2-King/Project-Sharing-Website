@@ -1,0 +1,298 @@
+---
+// Opening screen: a neon "Tim King" signature that writes itself in, then glows.
+// The reveal is two opposing transforms (a sliding window), so it stays on the compositor.
+import { getApps, latestReleases, platformsOf } from '../../lib/apps';
+import { formatDate, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const apps = getApps();
+const newest = latestReleases(1)[0];
+---
+<section class="sh" data-intro>
+  <div class="sh-sky" aria-hidden="true">
+    <span class="halo h1"></span>
+    <span class="halo h2"></span>
+    <span class="halo h3"></span>
+  </div>
+  <div class="sh-in">
+    <h1 class="sig" aria-label="Tim King">
+      <span class="sig-clip" aria-hidden="true">
+        <span class="sig-inner">
+          <span class="sig-text">Tim King</span>
+        </span>
+        <span class="sig-tip"></span>
+      </span>
+    </h1>
+    <p class="sh-kicker reveal" style="--at:1250">
+      <span class="mono">{s.heroKicker}</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span class="mono">{s.statLine(apps.length, platformsOf(apps).length)}</span>
+      {
+        newest && (
+          <>
+            <span class="dot" aria-hidden="true" />
+            <span class="mono">
+              {newest.app.name} {newest.release.version} · {formatDate(newest.release.date, lang)}
+            </span>
+          </>
+        )
+      }
+    </p>
+  </div>
+  <a class="sh-scroll reveal" style="--at:1500" href="#statement" aria-label={s.scrollHint}>
+    <span>{s.scrollHint}</span>
+    <span class="sh-line" aria-hidden="true"></span>
+  </a>
+</section>
+
+<script>
+  import { playIntro } from '../../scripts/motion';
+  const el = document.querySelector<HTMLElement>('.sh[data-intro]');
+  if (el) {
+    const go = () => {
+      playIntro(el);
+      setTimeout(() => el.classList.add('sig-done'), 1400);
+    };
+    // The signature needs its font before it is drawn.
+    Promise.race([document.fonts.load('80px "Mr Dafoe"'), new Promise((r) => setTimeout(r, 900))]).then(go);
+  }
+</script>
+
+<style>
+  .sh {
+    position: relative;
+    min-height: calc(100svh - var(--top-h));
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(120% 90% at 50% 100%, var(--v-800), #05030b 70%);
+  }
+  .sh-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .h1 {
+    width: 70vw;
+    height: 70vw;
+    left: 15vw;
+    top: 30%;
+    --halo: rgba(108, 76, 255, 0.35);
+    animation: drift-a 18s ease-in-out infinite alternate;
+  }
+  .h2 {
+    width: 40vw;
+    height: 40vw;
+    left: 55vw;
+    top: 10%;
+    --halo: rgba(255, 122, 217, 0.16);
+    animation: drift-b 22s ease-in-out infinite alternate;
+  }
+  .h3 {
+    width: 46vw;
+    height: 46vw;
+    left: -8vw;
+    top: 50%;
+    --halo: rgba(70, 120, 255, 0.18);
+    animation: drift-a 26s ease-in-out -6s infinite alternate;
+  }
+  @keyframes drift-a {
+    to {
+      transform: translate3d(6vw, -4vh, 0) scale(1.08);
+    }
+  }
+  @keyframes drift-b {
+    to {
+      transform: translate3d(-8vw, 6vh, 0) scale(0.92);
+    }
+  }
+  .sh-in {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 0 var(--gutter);
+  }
+  .sig {
+    margin: 0;
+    font-weight: 400;
+  }
+  .sig-clip {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    /* room for the glow and the swashes while the window slides */
+    padding: 0.5em 0.8em 0.6em;
+    margin: -0.32em -0.35em -0.28em;
+    font-size: clamp(96px, 17vw, 260px);
+  }
+  .sig-clip > * {
+    font-size: 1rem;
+  }
+  /* Once written, let the glow spill freely */
+  :global(html.js) .sh.sig-done .sig-clip {
+    overflow: visible;
+  }
+  .sig-inner {
+    display: block;
+  }
+  .sig-text {
+    display: block;
+    font-family: var(--font-script);
+    font-size: clamp(96px, 17vw, 260px);
+    line-height: 0.9;
+    color: #fff;
+    white-space: nowrap;
+    text-shadow:
+      0 0 6px rgba(255, 255, 255, 0.9),
+      0 0 18px rgba(214, 196, 255, 0.85),
+      0 0 42px rgba(150, 110, 255, 0.75),
+      0 0 90px rgba(150, 110, 255, 0.5);
+  }
+  /* The bright point that "writes" the signature */
+  .sig-tip {
+    position: absolute;
+    top: 30%;
+    right: 0.2em;
+    width: 0.5em;
+    height: 0.5em;
+    font-size: clamp(96px, 17vw, 260px);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #fff, rgba(214, 196, 255, 0.6) 40%, transparent 75%);
+    opacity: 0;
+  }
+  :global(html.js) .sh:not(.intro-go) .sig-clip {
+    transform: translateX(-100%);
+  }
+  :global(html.js) .sh:not(.intro-go) .sig-inner {
+    transform: translateX(100%);
+  }
+  :global(html.js) .sh.intro-go .sig-clip {
+    animation: sig-win 1150ms cubic-bezier(0.45, 0.05, 0.25, 1) 120ms both;
+  }
+  :global(html.js) .sh.intro-go .sig-inner {
+    animation: sig-in 1150ms cubic-bezier(0.45, 0.05, 0.25, 1) 120ms both;
+  }
+  :global(html.js) .sh.intro-go .sig-tip {
+    animation: sig-tip 1150ms ease 120ms both;
+  }
+  :global(html.js) .sh.intro-go .sig-text {
+    animation: neon 2.6s ease 1.25s both;
+  }
+  @keyframes sig-win {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes sig-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sig-tip {
+    0%,
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  /* A quick neon flicker once it is written */
+  @keyframes neon {
+    0% {
+      opacity: 1;
+    }
+    6% {
+      opacity: 0.55;
+    }
+    9% {
+      opacity: 1;
+    }
+    14% {
+      opacity: 0.7;
+    }
+    18%,
+    100% {
+      opacity: 1;
+    }
+  }
+  .sh-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 14px;
+    color: var(--text-2);
+    text-transform: uppercase;
+  }
+  .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--lilac);
+  }
+  .sh-scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  .sh-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(var(--lilac), transparent);
+    transform-origin: top;
+    animation: line 2.2s var(--ease) infinite;
+  }
+  @keyframes line {
+    0% {
+      transform: scaleY(0);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .sh-in {
+        animation-name: sh-out;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0 90vh;
+      }
+      @keyframes sh-out {
+        to {
+          transform: translate3d(0, -12vh, 0) scale(0.92);
+          opacity: 0;
+        }
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .halo {
+      animation: none !important;
+    }
+    :global(html.js) .sh .sig-clip,
+    :global(html.js) .sh .sig-inner {
+      transform: none !important;
+      animation: none !important;
+    }
+  }
+</style>

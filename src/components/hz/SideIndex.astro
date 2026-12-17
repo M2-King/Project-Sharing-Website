@@ -1,0 +1,139 @@
+---
+// Sticky list of the page's sections on the left. The white pill slides to the one being read.
+interface Props {
+  items: { id: string; label: string }[];
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+<nav class="sidx" aria-label={label} data-sidx>
+  <span class="sidx-pill" aria-hidden="true"></span>
+  <ul>
+    {items.map((it) => (
+      <li>
+        <a href={`#${it.id}`} data-sidx-link={it.id}>
+          {it.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sidx]').forEach((nav) => {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-sidx-link]')];
+    const pill = nav.querySelector<HTMLElement>('.sidx-pill')!;
+    const list = nav.querySelector('ul')!;
+    const sections = links.map((a) => document.getElementById(a.dataset.sidxLink!)).filter(Boolean) as HTMLElement[];
+    let current: string | null | undefined;
+    let first = true;
+    const place = (a: HTMLAnchorElement | null) => {
+      if (!a) {
+        pill.style.opacity = '0';
+        return;
+      }
+      const vertical = getComputedStyle(list).flexDirection === 'column';
+      const nr = nav.getBoundingClientRect();
+      const r = a.getBoundingClientRect();
+      if (first) pill.style.transition = 'none';
+      pill.style.opacity = '1';
+      pill.style.width = `${r.width}px`;
+      pill.style.height = `${r.height}px`;
+      pill.style.transform = `translate(${r.left - nr.left + (vertical ? 0 : nav.scrollLeft)}px, ${r.top - nr.top}px)`;
+      if (first) {
+        void pill.offsetWidth;
+        pill.style.transition = '';
+        first = false;
+      }
+    };
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const line = innerHeight * 0.4;
+      let id: string | null = null;
+      for (const sec of sections) if (sec.getBoundingClientRect().top <= line) id = sec.id;
+      if (id === current) return;
+      current = id;
+      links.forEach((a) => a.classList.toggle('on', a.dataset.sidxLink === id));
+      const active = id ? links.find((a) => a.dataset.sidxLink === id) ?? null : null;
+      place(active);
+      if (active && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: active.offsetLeft - 16, behavior: 'smooth' });
+    };
+    addEventListener('scroll', () => (raf ||= requestAnimationFrame(update)), { passive: true });
+    addEventListener('resize', () => {
+      current = undefined;
+      first = true;
+      update();
+    });
+    update();
+  });
+</script>
+
+<style>
+  .sidx {
+    position: sticky;
+    top: calc(var(--top-h) + 32px);
+    align-self: start;
+    z-index: 5;
+  }
+  .sidx ul {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sidx a {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: var(--r-pill);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+    white-space: nowrap;
+    transition: color var(--dur-2) var(--ease);
+  }
+  .sidx a:hover {
+    color: var(--text);
+  }
+  .sidx a.on {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .sidx-pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    border-radius: var(--r-pill);
+    background: #fff;
+    box-shadow: 0 6px 24px -6px var(--glow);
+    opacity: 0;
+    transition: transform 480ms var(--ease), width 480ms var(--ease), height 480ms var(--ease), opacity 200ms var(--ease);
+  }
+  @media (max-width: 1100px) {
+    .sidx {
+      top: var(--top-h);
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 10px var(--gutter);
+      background: rgba(11, 6, 25, 0.7);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sidx::-webkit-scrollbar {
+      display: none;
+    }
+    .sidx ul {
+      flex-direction: row;
+      width: max-content;
+    }
+  }
+</style>

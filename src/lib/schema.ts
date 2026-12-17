@@ -3,6 +3,10 @@
 import { z } from 'zod';
 
 export const PLATFORMS = ['windows', 'macos', 'ios', 'ipados', 'android', 'web', 'linux'] as const;
+/** Background motif behind an app's header. Picked automatically from the app's name when not set. */
+export const MOODS = ['glow', 'grid', 'waves', 'stars', 'rings'] as const;
+/** How the app's name is set in big headings. */
+export const TITLE_STYLES = ['condensed', 'script', 'heavy'] as const;
 export const STATUSES = ['stable', 'beta', 'experimental'] as const;
 
 const localized = z.union([
@@ -59,10 +63,23 @@ export const appSchema = z
     /** Short system requirement shown in the spec bar, e.g. "Windows 10 / 11, 64-bit". */
     requires: localized.optional(),
     icon: z.string().default('icon.png'),
+    /** Main colour of the app's pages. Leave out to take it from the icon. */
     accent: z
       .string()
       .regex(/^#[0-9a-fA-F]{6}$/, 'use a hex color like #1673D6')
       .optional(),
+    /** Optional look-and-feel tweaks. Everything has an automatic default. */
+    theme: z
+      .object({
+        accent2: z
+          .string()
+          .regex(/^#[0-9a-fA-F]{6}$/, 'use a hex color like #7C4DFF')
+          .optional(),
+        mood: z.enum(MOODS).optional(),
+        title: z.enum(TITLE_STYLES).optional(),
+      })
+      .strict()
+      .default({}),
     platforms: z.array(z.enum(PLATFORMS)).min(1),
     status: z.enum(STATUSES),
     order: z.number().int().default(100),
@@ -82,6 +99,8 @@ export type ReleaseFile = Release['files'][number];
 export type Platform = (typeof PLATFORMS)[number];
 export type Status = (typeof STATUSES)[number];
 export type Localized = z.output<typeof localized>;
+export type Mood = (typeof MOODS)[number];
+export type TitleStyle = (typeof TITLE_STYLES)[number];
 
 /** Turn zod issues into lines a person can act on. */
 export function formatIssues(where: string, error: z.ZodError): string {

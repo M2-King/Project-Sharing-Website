@@ -1,0 +1,204 @@
+---
+// Each app as a large panel in its own colour: name, short line, download, and a screenshot.
+import { Image } from 'astro:assets';
+import AppIcon from '../AppIcon.astro';
+import Icon from '../Icon.astro';
+import BigTitle from './BigTitle.astro';
+import Motif from './Motif.astro';
+import { getApps, platformsOf } from '../../lib/apps';
+import { appColors } from '../../lib/color';
+import { defaultFile, downloadData, fileTitle } from '../../lib/files';
+import { formatDate, localePath, pick, PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const apps = getApps();
+const platforms = platformsOf(apps);
+const colors = await Promise.all(apps.map((a) => appColors(a)));
+const shotOf = (a: (typeof apps)[number]) => a.screenshotList.find((x) => x.image.width > x.image.height) ?? a.screenshotList[0];
+---
+<section class="sec" id="apps" aria-labelledby="apps-title">
+  <BigTitle text={s.appsTitle} id="apps-title" size="xl" class="sec-title" />
+  {
+    platforms.length > 1 && (
+      <div class="chips ap-chips reveal" role="group" aria-label={s.filterLabel}>
+        <button type="button" class="chip" data-ap-filter="all" aria-pressed="true">
+          {s.filterAll}
+        </button>
+        {platforms.map((p) => (
+          <button type="button" class="chip" data-ap-filter={p} aria-pressed="false">
+            {PLATFORM_LABEL[p]}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <ul class="panels">
+    {
+      apps.map((app, i) => {
+        const shot = shotOf(app);
+        const f = defaultFile(app);
+        return (
+          <li class="panel reveal" data-ap-platforms={app.platforms.join(' ')} style={colors[i].style}>
+            <Motif mood={colors[i].mood} size="panel" seed={app.slug} />
+            <div class="p-text">
+              <AppIcon app={app} size={72} transition />
+              <a class="p-name-link" href={localePath(lang, `/apps/${app.slug}`)}>
+                <BigTitle text={app.name} as="h3" size="lg" align="left" class="p-name" variant={colors[i].title} />
+              </a>
+              <p class="p-tag">{pick(app.tagline, lang)}</p>
+              <p class="p-meta mono">
+                v{app.latest.version} · {formatDate(app.latest.date, lang)} · {app.platforms.map((p) => PLATFORM_LABEL[p]).join(' / ')}
+              </p>
+              <div class="p-actions" data-download={JSON.stringify(downloadData(app, lang))}>
+                <a class:list={['pill pill--white', { 'is-link': f.kind === 'link' }]} href={f.url} data-dl-main {...(f.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}>
+                  <Icon name="download" size={18} class="ic-dl" />
+                  <Icon name="arrow-up-right" size={18} class="ic-open" />
+                  <span data-dl-title>{fileTitle(f, lang)}</span>
+                </a>
+                <a class="pill" href={localePath(lang, `/apps/${app.slug}`)}>
+                  {s.details}
+                  <Icon name="arrow-right" size={16} />
+                </a>
+              </div>
+            </div>
+            <a class="p-media" href={localePath(lang, `/apps/${app.slug}`)} tabindex="-1" aria-hidden="true" style={`view-transition-name:shot-${app.slug}`}>
+              {shot ? (
+                <Image class="p-shot" src={shot.image} alt="" width={1000} densities={[1, 2]} format="webp" loading={i < 2 ? 'eager' : 'lazy'} />
+              ) : (
+                <span class="p-plate">
+                  <AppIcon app={app} size={180} />
+                </span>
+              )}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="muted ap-empty" data-ap-empty hidden>{s.filterEmpty}</p>
+</section>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-ap-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-ap-platforms]');
+  const empty = document.querySelector<HTMLElement>('[data-ap-empty]');
+  const apply = (p: string) => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.apFilter === p)));
+    let n = 0;
+    items.forEach((el) => {
+      const show = p === 'all' || el.dataset.apPlatforms!.split(' ').includes(p);
+      el.hidden = !show;
+      if (show) {
+        el.classList.remove('is-in');
+        void el.offsetWidth;
+        el.classList.add('is-in');
+        n++;
+      }
+    });
+    if (empty) empty.hidden = n > 0;
+    const url = new URL(location.href);
+    p === 'all' ? url.searchParams.delete('platform') : url.searchParams.set('platform', p);
+    history.replaceState(null, '', url);
+  };
+  chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.apFilter!)));
+  const initial = new URLSearchParams(location.search).get('platform');
+  if (initial && document.querySelector(`[data-ap-filter="${CSS.escape(initial)}"]`)) apply(initial);
+</script>
+
+<style>
+  .ap-chips {
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .panels {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+  }
+  .panel {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 32px;
+    align-items: center;
+    padding: clamp(24px, 3.4vw, 48px);
+    border-radius: 28px;
+    background: linear-gradient(150deg, color-mix(in oklab, var(--app-base) 85%, #000), color-mix(in oklab, var(--app-base2) 35%, var(--v-900)) 75%);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .p-halo {
+    width: 70%;
+    aspect-ratio: 1;
+    right: -10%;
+    top: -20%;
+    z-index: -1;
+    --halo: color-mix(in srgb, var(--app-btn) 45%, transparent);
+  }
+  .p-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .p-text :global(.app-icon) {
+    box-shadow: 0 16px 50px -10px color-mix(in srgb, var(--app-btn) 70%, transparent);
+  }
+  .p-name-link {
+    margin-top: 10px;
+  }
+  .p-text :global(.p-name) {
+    font-size: clamp(56px, 7vw, 104px);
+  }
+  .p-tag {
+    font-size: clamp(18px, 1.6vw, 22px);
+    color: var(--text);
+    max-width: 22em;
+  }
+  .p-meta {
+    color: var(--text-2);
+    text-transform: uppercase;
+  }
+  .p-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .p-media {
+    display: block;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px var(--line-2);
+    transition: transform var(--dur-3) var(--ease);
+  }
+  .p-media:hover {
+    transform: translateY(-6px) scale(1.01);
+  }
+  .p-media :global(.p-shot) {
+    width: 100%;
+    height: auto;
+  }
+  .p-plate {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--app-btn) 30%, transparent), transparent), var(--v-900);
+  }
+  .ap-empty {
+    text-align: center;
+    padding: 32px 0;
+  }
+  @media (max-width: 900px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

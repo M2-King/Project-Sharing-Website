@@ -14,6 +14,19 @@ and copy the pieces you need. Nothing here is a real download.
 | `CHANGELOG.md` | One `## 1.2.0 — 2026-10-03` section per version |
 | `screenshots/` | PNG or JPG files, shown in file-name order |
 
+## Your app's look
+
+Every app gets its own colours and background automatically: the colours come from `icon.png`, the
+background is picked from the folder name. To choose them yourself, add to `app.json` (all optional):
+
+```json
+"accent": "#FF7A59",
+"theme": { "accent2": "#FFC857", "mood": "waves", "title": "script" }
+```
+
+`mood` is one of `glow`, `grid`, `waves`, `stars`, `rings`; `title` is one of `condensed`, `script`,
+`heavy`. The page `/themes` on the site shows all of them.
+
 ## Writing tips
 
 - Keep the first paragraph short: it is what people read first.

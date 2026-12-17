@@ -1,0 +1,115 @@
+---
+import AppIcon from '../AppIcon.astro';
+import Icon from '../Icon.astro';
+import BigTitle from './BigTitle.astro';
+import { latestReleases } from '../../lib/apps';
+import { appColors } from '../../lib/color';
+import { formatDate, localePath, pick, PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const rows = latestReleases(8);
+const colors = await Promise.all(rows.map((r) => appColors(r.app)));
+---
+<section class="sec" id="releases" aria-labelledby="releases-title">
+  <BigTitle text={s.releasesTitle} id="releases-title" size="xl" class="sec-title" />
+  <ul class="rg">
+    {
+      rows.map(({ app, release }, i) => (
+        <li class="rg-item reveal" style={`--i:${i % 4}; ${colors[i].style}`}>
+          <a href={`${localePath(lang, `/apps/${app.slug}`)}#versions`}>
+            <span class="rg-top">
+              <AppIcon app={app} size={36} />
+              <span class="rg-name">
+                {app.name} <span class="num">{release.version}</span>
+              </span>
+            </span>
+            <span class="rg-date mono">{formatDate(release.date, lang)} · {[...new Set(release.files.map((f) => PLATFORM_LABEL[f.platform]))].join(' / ')}</span>
+            {release.notes && <span class="rg-notes">{pick(release.notes, lang)}</span>}
+            <span class="rg-go">
+              {s.tabVersions}
+              <Icon name="arrow-right" size={14} />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .rg {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 2px;
+    border-radius: var(--r-card);
+    overflow: hidden;
+  }
+  .rg-item a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    padding: 22px;
+    background: var(--glass);
+    transition: background-color var(--dur-1) var(--ease);
+  }
+  .rg-item a:hover {
+    background: var(--glass-2);
+  }
+  /* each release carries its app's colours */
+  .rg-item a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--app-btn), var(--app-btn2));
+    transform-origin: left;
+    transform: scaleX(0.25);
+    transition: transform var(--dur-3) var(--ease);
+  }
+  .rg-item a:hover::before {
+    transform: none;
+  }
+  .rg-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rg-name {
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .rg-date {
+    color: var(--text-3);
+    text-transform: uppercase;
+  }
+  .rg-notes {
+    font-size: 15px;
+    color: var(--text-2);
+  }
+  .rg-go {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--app-btn);
+  }
+  .rg-go :global(svg) {
+    transition: transform var(--dur-2) var(--ease);
+  }
+  .rg-item a:hover .rg-go :global(svg) {
+    transform: translateX(4px);
+  }
+</style>

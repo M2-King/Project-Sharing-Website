@@ -1,0 +1,291 @@
+---
+// Background motif for an app, drawn in that app's two colours (--app-btn, --app-btn2).
+// Each app gets one automatically (see lib/color.ts); app.json theme.mood can choose it.
+// Only transform/opacity are animated.
+import type { Mood } from '../../lib/schema';
+
+interface Props {
+  mood: Mood;
+  /** "hero" fills a page header; "panel" is a quieter version for cards. */
+  size?: 'hero' | 'panel';
+  seed?: string;
+}
+const { mood, size = 'hero', seed = 'x' } = Astro.props;
+
+function rng(str: string) {
+  let s = 0;
+  for (const c of str) s = (Math.imul(s ^ c.charCodeAt(0), 2654435761) >>> 0) || 1;
+  return () => {
+    s ^= s << 13;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    return ((s >>> 0) % 10000) / 10000;
+  };
+}
+const r = rng(seed);
+const stars = Array.from({ length: size === 'hero' ? 140 : 60 }, () => {
+  const x = (r() * 1600).toFixed(0);
+  const y = (r() * 900).toFixed(0);
+  const rad = (0.4 + r() * r() * 1.6).toFixed(2);
+  return `<circle cx="${x}" cy="${y}" r="${rad}" fill-opacity="${(0.25 + r() * 0.7).toFixed(2)}"/>`;
+}).join('');
+const wave = (amp: number, len: number, y: number) => {
+  let d = `M0 ${y}`;
+  for (let x = 0; x <= 3200; x += len) d += ` Q ${x + len / 4} ${y - amp} ${x + len / 2} ${y} T ${x + len} ${y}`;
+  return `${d} V 400 H 0 Z`;
+};
+---
+<div class:list={['motif', `motif--${mood}`, `motif--${size}`]} aria-hidden="true">
+  {
+    mood === 'glow' && (
+      <>
+        <span class="m-halo a" />
+        <span class="m-halo b" />
+      </>
+    )
+  }
+  {
+    mood === 'grid' && (
+      <>
+        <span class="m-halo b sky" />
+        <div class="m-floor">
+          <div class="m-floor-lines" />
+        </div>
+        <span class="m-horizon" />
+      </>
+    )
+  }
+  {
+    mood === 'waves' && (
+      <>
+        <span class="m-halo a" />
+        <div class="m-waves">
+          <svg class="w1" viewBox="0 0 3200 400" preserveAspectRatio="none">
+            <path d={wave(46, 800, 150)} />
+          </svg>
+          <svg class="w2" viewBox="0 0 3200 400" preserveAspectRatio="none">
+            <path d={wave(34, 640, 200)} />
+          </svg>
+          <svg class="w3" viewBox="0 0 3200 400" preserveAspectRatio="none">
+            <path d={wave(24, 520, 250)} />
+          </svg>
+        </div>
+      </>
+    )
+  }
+  {
+    mood === 'stars' && (
+      <>
+        <span class="m-halo b" />
+        <svg class="m-stars" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="#fff" set:html={stars} />
+        <svg class="m-stars m-stars-2" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="currentColor" set:html={stars} />
+      </>
+    )
+  }
+  {
+    mood === 'rings' && (
+      <>
+        <span class="m-halo a" />
+        <div class="m-rings">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span class="m-ring" style={`--k:${i}`} />
+          ))}
+        </div>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .motif {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .m-halo {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--c), transparent 70%);
+  }
+  .m-halo.a {
+    --c: color-mix(in srgb, var(--app-btn) 45%, transparent);
+    width: 75%;
+    aspect-ratio: 1;
+    left: 12%;
+    top: -45%;
+    animation: m-drift 20s ease-in-out infinite alternate;
+  }
+  .m-halo.b {
+    --c: color-mix(in srgb, var(--app-btn2) 40%, transparent);
+    width: 55%;
+    aspect-ratio: 1;
+    left: 48%;
+    top: 5%;
+    animation: m-drift 26s ease-in-out -8s infinite alternate-reverse;
+  }
+  .m-halo.sky {
+    left: 20%;
+    width: 60%;
+    top: 10%;
+  }
+  @keyframes m-drift {
+    to {
+      transform: translate3d(-6%, 5%, 0) scale(1.1);
+    }
+  }
+
+  /* grid: a lit floor running toward the horizon */
+  .m-floor {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: 0;
+    height: 55%;
+    perspective: 420px;
+    perspective-origin: 50% 0%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
+    mask-image: linear-gradient(to bottom, transparent, #000 35%);
+  }
+  .m-floor-lines {
+    position: absolute;
+    inset: -100% 0 0 0;
+    transform-origin: 50% 100%;
+    transform: rotateX(62deg);
+    background-image: linear-gradient(color-mix(in srgb, var(--app-btn) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--app-btn) 40%, transparent) 1px, transparent 1px);
+    background-size: 64px 64px;
+    animation: m-run 3.2s linear infinite;
+  }
+  @keyframes m-run {
+    from {
+      transform: rotateX(62deg) translateY(0);
+    }
+    to {
+      transform: rotateX(62deg) translateY(64px);
+    }
+  }
+  .m-horizon {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 54%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--app-btn2), transparent);
+    box-shadow: 0 0 40px 8px color-mix(in srgb, var(--app-btn2) 40%, transparent);
+    opacity: 0.8;
+  }
+
+  /* waves: three bands drifting at different speeds */
+  .m-waves {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46%;
+  }
+  .m-waves svg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200%;
+    max-width: none;
+    height: 100%;
+  }
+  .w1 {
+    fill: color-mix(in srgb, var(--app-btn2) 22%, transparent);
+    animation: m-wave 26s linear infinite;
+  }
+  .w2 {
+    fill: color-mix(in srgb, var(--app-btn) 22%, transparent);
+    animation: m-wave 18s linear -6s infinite reverse;
+  }
+  .w3 {
+    fill: color-mix(in srgb, var(--app-base) 60%, transparent);
+    animation: m-wave 12s linear -3s infinite;
+  }
+  @keyframes m-wave {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* stars: two layers that twinkle against each other */
+  .m-stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.6;
+    animation: m-twinkle 7s ease-in-out infinite alternate;
+  }
+  .m-stars-2 {
+    color: var(--app-btn);
+    transform: translate(1.7%, 2.3%);
+    animation-delay: -3.5s;
+  }
+  @keyframes m-twinkle {
+    from {
+      opacity: 0.15;
+    }
+    to {
+      opacity: 0.8;
+    }
+  }
+
+  /* rings: pulses spreading from the middle */
+  .m-rings {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 0;
+    height: 0;
+  }
+  .m-ring {
+    position: absolute;
+    left: -40vmax;
+    top: -40vmax;
+    width: 80vmax;
+    height: 80vmax;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-btn) 60%, transparent);
+    opacity: 0;
+    animation: m-ring 10s linear infinite;
+    animation-delay: calc(var(--k) * -2s);
+  }
+  @keyframes m-ring {
+    0% {
+      transform: scale(0.08);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  /* Quieter inside cards */
+  .motif--panel {
+    opacity: 0.75;
+  }
+  .motif--panel .m-ring {
+    left: -30vmax;
+    top: -30vmax;
+    width: 60vmax;
+    height: 60vmax;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .motif * {
+      animation: none !important;
+    }
+    .m-ring {
+      opacity: 0.25;
+      transform: scale(calc(0.2 + var(--k) * 0.18));
+    }
+  }
+</style>

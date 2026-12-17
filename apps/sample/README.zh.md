@@ -13,6 +13,19 @@
 | `CHANGELOG.md` | 每个版本一个 `## 1.2.0 — 2026-10-03` 小节 |
 | `screenshots/` | PNG 或 JPG 文件，按文件名顺序显示 |
 
+## 应用的外观
+
+每个应用都会自动得到自己的配色和背景：颜色取自 `icon.png`，背景根据文件夹名称挑选。想自己指定，可以在
+`app.json` 里加上（全部可选）：
+
+```json
+"accent": "#FF7A59",
+"theme": { "accent2": "#FFC857", "mood": "waves", "title": "script" }
+```
+
+`mood` 可选 `glow`、`grid`、`waves`、`stars`、`rings`；`title` 可选 `condensed`、`script`、`heavy`。
+网站上的 `/themes` 页面展示了所有效果。
+
 ## 写作小提示
 
 - 第一段要短：这是大家最先读到的内容。

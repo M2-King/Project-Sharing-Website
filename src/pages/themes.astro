@@ -1,0 +1,151 @@
+---
+// Reference page (not linked, not indexed): every look an app can have, and how to pick it.
+import Base from '../layouts/Base.astro';
+import BigTitle from '../components/hz/BigTitle.astro';
+import Motif from '../components/hz/Motif.astro';
+import { getApps } from '../lib/apps';
+import { appColors, themeFromHex } from '../lib/color';
+import { MOODS, TITLE_STYLES } from '../lib/schema';
+
+const examples: Record<string, [string, string]> = {
+  glow: ['#6C4CFF', '#FF7AD9'],
+  grid: ['#1FB6FF', '#7C4DFF'],
+  waves: ['#FF7A59', '#FFC857'],
+  stars: ['#9BE15D', '#00C2A8'],
+  rings: ['#FF4D8D', '#7A5CFF'],
+};
+const moods = MOODS.map((m) => ({ mood: m, theme: themeFromHex(examples[m][0], examples[m][1], m) }));
+const titles = TITLE_STYLES.map((t, i) => ({ title: t, theme: themeFromHex(['#3D8BFF', '#B06BFF', '#FF8A3D'][i], ['#7C4DFF', '#FF6AD5', '#FFD23D'][i], 'glow', t) }));
+const live = await Promise.all(getApps({ includeHidden: true }).map(async (a) => ({ app: a, theme: await appColors(a) })));
+---
+<Base lang="en" path={null} title="Themes" noindex>
+  <div class="wrap th">
+    <BigTitle text="Themes" as="h1" size="xl" class="sec-title" />
+    <p class="lead center th-intro">
+      Every app gets its own look automatically: the colours come from its icon and the background is picked from its name.
+      To choose them yourself, add any of these to the app's <code>app.json</code>. All fields are optional.
+    </p>
+    <pre class="th-code"><code>{`"accent": "#1673D6",          // main colour (default: from the icon)
+"theme": {
+  "accent2": "#7C4DFF",       // second colour (default: from the icon, or a nearby hue)
+  "mood": "grid",             // ${MOODS.join(' | ')}
+  "title": "condensed"        // ${TITLE_STYLES.join(' | ')}
+}`}</code></pre>
+
+    <h2 class="display d-md th-h">Backgrounds</h2>
+    <ul class="th-grid">
+      {
+        moods.map(({ mood, theme }) => (
+          <li class="th-card" style={theme.style}>
+            <Motif mood={mood} size="panel" seed={mood} />
+            <p class="display d-md">{mood}</p>
+            <code>"mood": "{mood}"</code>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 class="display d-md th-h">Title styles</h2>
+    <ul class="th-grid">
+      {
+        titles.map(({ title, theme }) => (
+          <li class="th-card th-card--title" style={theme.style}>
+            <Motif mood="glow" size="panel" seed={title} />
+            <BigTitle text="App Name" as="p" size="lg" variant={title} />
+            <code>"title": "{title}"</code>
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2 class="display d-md th-h">Apps on the site now</h2>
+    <ul class="th-grid">
+      {
+        live.map(({ app, theme }) => (
+          <li class="th-card" style={theme.style}>
+            <Motif mood={theme.mood} size="panel" seed={app.slug} />
+            <BigTitle text={app.name} as="p" size="md" variant={theme.title} />
+            <code>
+              mood: {theme.mood} · title: {theme.title} · {app.accent ? 'accent set' : 'colours from icon'}
+            </code>
+            <span class="swatches">
+              <span style="background:var(--app-base)" />
+              <span style="background:var(--app-btn)" />
+              <span style="background:var(--app-base2)" />
+              <span style="background:var(--app-btn2)" />
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .th {
+    padding-top: 64px;
+  }
+  .th-intro {
+    max-width: 44em;
+    margin: 0 auto 24px;
+  }
+  .th-intro code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+  .th-code {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 24px;
+    border-radius: var(--r-md);
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .th-h {
+    margin: 72px 0 20px;
+  }
+  .th-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+    gap: 16px;
+  }
+  .th-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 24px;
+    border-radius: var(--r-card);
+    background: linear-gradient(150deg, color-mix(in oklab, var(--app-base) 85%, #000), color-mix(in oklab, var(--app-base2) 35%, var(--v-900)) 75%);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .th-card--title {
+    justify-content: center;
+    align-items: center;
+  }
+  .th-card code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .swatches {
+    display: flex;
+    gap: 6px;
+  }
+  .swatches span {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+</style>

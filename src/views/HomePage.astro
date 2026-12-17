@@ -1,19 +1,37 @@
 ---
 import Base from '../layouts/Base.astro';
-import ArtistHeader from '../components/home/ArtistHeader.astro';
-import ReleaseList from '../components/home/ReleaseList.astro';
-import HomeApps from '../components/home/HomeApps.astro';
-import AboutCard from '../components/home/AboutCard.astro';
-import type { Lang } from '../lib/i18n';
+import SignatureHero from '../components/hz/SignatureHero.astro';
+import Statement from '../components/hz/Statement.astro';
+import Ticker from '../components/hz/Ticker.astro';
+import SideIndex from '../components/hz/SideIndex.astro';
+import AppPanels from '../components/hz/AppPanels.astro';
+import ReleaseGrid from '../components/hz/ReleaseGrid.astro';
+import AboutCream from '../components/hz/AboutCream.astro';
+import { t, type Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+const s = t[lang];
 ---
 <Base lang={lang} path="/">
-  <ArtistHeader lang={lang} />
-  <ReleaseList lang={lang} />
-  <HomeApps lang={lang} />
-  <AboutCard lang={lang} />
+  <SignatureHero lang={lang} />
+  <Statement lang={lang} />
+  <Ticker lang={lang} />
+  <div class="wrap with-index">
+    <SideIndex
+      label={s.sectionsLabel}
+      items={[
+        { id: 'apps', label: s.appsTitle },
+        { id: 'releases', label: s.releasesTitle },
+        { id: 'about-me', label: s.aboutTitle },
+      ]}
+    />
+    <div class="with-index-main">
+      <AppPanels lang={lang} />
+      <ReleaseGrid lang={lang} />
+      <AboutCream lang={lang} />
+    </div>
+  </div>
 </Base>

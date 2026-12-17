@@ -1,0 +1,75 @@
+---
+// A strip of the newest releases that drifts across the page.
+import { latestReleases } from '../../lib/apps';
+import { appColors } from '../../lib/color';
+import { formatDate, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const rel = latestReleases(8);
+const cols = await Promise.all(rel.map((r) => appColors(r.app)));
+const items = rel.map(({ app, release }, i) => ({ text: `${app.name} ${release.version} — ${formatDate(release.date, lang)}`, color: cols[i].btn }));
+const run = [...items, ...items, ...items, ...items];
+---
+<div class="tk" aria-hidden="true">
+  <div class="tk-track">
+    {
+      [0, 1].map(() => (
+        <p class="display tk-run">
+          {run.map((x) => (
+            <span>
+              {x.text}
+              <span class="tk-star" style={`color:${x.color}`}>
+                ✦
+              </span>
+            </span>
+          ))}
+        </p>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .tk {
+    margin-top: clamp(64px, 9vw, 120px);
+    padding-block: 18px;
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(108, 76, 255, 0.18), rgba(255, 122, 217, 0.1));
+  }
+  .tk-track {
+    display: flex;
+    width: max-content;
+    animation: tk 40s linear infinite;
+  }
+  .tk:hover .tk-track {
+    animation-play-state: paused;
+  }
+  .tk-run {
+    display: flex;
+    flex: none;
+    font-size: clamp(26px, 3vw, 40px);
+    white-space: nowrap;
+  }
+  .tk-run > span {
+    padding-right: 0.8em;
+  }
+  .tk-star {
+    color: var(--lilac);
+    padding-left: 0.8em;
+    font-family: var(--font);
+  }
+  @keyframes tk {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tk-track {
+      animation: none !important;
+    }
+  }
+</style>

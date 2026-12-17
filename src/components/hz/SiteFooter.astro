@@ -1,0 +1,63 @@
+---
+import { getApps } from '../../lib/apps';
+import { localePath, t, type Lang } from '../../lib/i18n';
+import { site } from '../../site.config';
+
+interface Props {
+  lang: Lang;
+  altPath: string | null;
+}
+const { lang, altPath } = Astro.props;
+const s = t[lang];
+const home = localePath(lang, '/');
+---
+<footer class="ft">
+  <div class="wrap ft-in">
+    <a class="ft-sig" href={home}>Tim King</a>
+    <nav class="ft-links" aria-label="Footer">
+      {getApps().map((a) => <a href={localePath(lang, `/apps/${a.slug}`)}>{a.name}</a>)}
+      <a href={localePath(lang, '/about')}>{s.navAbout}</a>
+      {site.contact.github && <a href={site.contact.github} rel="noopener">GitHub</a>}
+      {altPath && <a href={altPath} data-set-lang={lang === 'en' ? 'zh' : 'en'} lang={lang === 'en' ? 'zh-CN' : 'en'}>{lang === 'en' ? '中文' : 'English'}</a>}
+    </nav>
+    <p class="ft-copy">{s.copyright(new Date().getFullYear())}</p>
+  </div>
+</footer>
+
+<style>
+  .ft {
+    margin-top: clamp(80px, 10vw, 140px);
+    padding-block: 40px max(40px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+  }
+  .ft-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 36px;
+  }
+  .ft-sig {
+    font-family: var(--font-script);
+    font-size: 34px;
+    line-height: 1;
+    text-shadow: 0 0 14px rgba(185, 166, 255, 0.6);
+  }
+  .ft-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin-right: auto;
+  }
+  .ft-links a {
+    font-size: 14px;
+    color: var(--text-2);
+    transition: color var(--dur-1) var(--ease);
+  }
+  .ft-links a:hover {
+    color: var(--text);
+  }
+  .ft-copy {
+    font-size: 13px;
+    color: var(--text-3);
+  }
+</style>

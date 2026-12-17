@@ -6,7 +6,7 @@ export const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').match
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* ───────────── Reveal on scroll ───────────── */
-const REVEAL = '.reveal, .rv-mask, .rv-line, .rv-media, .rv-rows, .rv-pop, .rv-swing, [data-scramble]';
+const REVEAL = '.reveal, .rv-mask, .rv-line, .rv-media, .rv-rows, .rv-pop, .rv-swing, .bt, [data-scramble]';
 
 function reveal(el: Element) {
   el.classList.add('is-in');

@@ -1,16 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
-import AlbumHeader from '../components/app/AlbumHeader.astro';
+import AppHero from '../components/hz/AppHero.astro';
+import SideIndex from '../components/hz/SideIndex.astro';
+import BigTitle from '../components/hz/BigTitle.astro';
+import AppIcon from '../components/AppIcon.astro';
 import FileList from '../components/app/FileList.astro';
 import Overview from '../components/app/Overview.astro';
 import Install from '../components/app/Install.astro';
 import Changelog from '../components/app/Changelog.astro';
 import Screenshots from '../components/app/Screenshots.astro';
 import QrDialog from '../components/app/QrDialog.astro';
-import AppShelf from '../components/AppShelf.astro';
 import { docsFor, getApps, type App } from '../lib/apps';
 import { appColors } from '../lib/color';
-import { formatDate, localePath, pick, t, type Lang } from '../lib/i18n';
+import { localePath, pick, t, type Lang } from '../lib/i18n';
 import { site } from '../site.config';
 
 interface Props {
@@ -24,12 +26,13 @@ const path = `/apps/${app.slug}`;
 const colors = await appColors(app);
 const more = getApps().filter((a) => a.slug !== app.slug);
 const sections = [
-  { id: 'versions', label: s.tabVersions, show: true },
   { id: 'overview', label: s.tabOverview, show: true },
   { id: 'screenshots', label: s.tabScreenshots, show: app.screenshotList.length > 0 },
   { id: 'install', label: s.tabInstall, show: !!docs.install?.sections.length || !!docs.install?.intro },
   { id: 'changelog', label: s.tabChangelog, show: !!docs.changelog?.entries.length },
+  { id: 'versions', label: s.tabVersions, show: true },
 ].filter((x) => x.show);
+const texture = [app.name, ...(docs.readme?.sections.map((x) => x.title) ?? []), `v${app.latest.version}`];
 const pageUrl = new URL(localePath(lang, path), site.url).href;
 ---
 <Base
@@ -40,29 +43,40 @@ const pageUrl = new URL(localePath(lang, path), site.url).href;
   ogImage={`/og/${app.slug}.png`}
   noindex={app.template || app.hidden}
   current={app.slug}
-  panelStyle={`--app-base:${colors.base}; --app-btn:${colors.btn}`}
+  panelStyle={colors.style}
 >
-  <AlbumHeader app={app} lang={lang} sections={sections} />
-  <FileList app={app} lang={lang} />
-  <Overview app={app} lang={lang} readme={docs.readme} />
-  {app.screenshotList.length > 0 && <Screenshots app={app} lang={lang} />}
-  {docs.install && (docs.install.sections.length > 0 || docs.install.intro) && <Install lang={lang} intro={docs.install.intro} sections={docs.install.sections} />}
-  {docs.changelog && docs.changelog.entries.length > 0 && <Changelog lang={lang} intro={docs.changelog.intro} entries={docs.changelog.entries} latestVersion={app.latest.version} />}
-  {
-    more.length > 0 && (
-      <section class="sec" aria-labelledby="more-title">
-        <div class="sec-head">
-          <h2 class="t-title" id="more-title">{s.moreBy}</h2>
-          <a class="more" href={`${localePath(lang, '/')}#apps`}>{s.showAll}</a>
-        </div>
-        <AppShelf lang={lang} apps={more} />
-      </section>
-    )
-  }
-  <p class="credits">
-    <span class="num">{formatDate(app.latest.date, lang)}</span>
-    <span>{s.copyright(Number(app.latest.date.slice(0, 4)))}</span>
-  </p>
+  <AppHero app={app} lang={lang} texture={texture} theme={colors} />
+  {app.template && <p class="wrap template-note muted">{s.templateNote}</p>}
+  <div class="wrap with-index">
+    <SideIndex label={s.sectionsLabel} items={sections} />
+    <div class="with-index-main">
+      <Overview app={app} lang={lang} readme={docs.readme} />
+      {app.screenshotList.length > 0 && <Screenshots app={app} lang={lang} />}
+      {docs.install && (docs.install.sections.length > 0 || docs.install.intro) && <Install lang={lang} intro={docs.install.intro} sections={docs.install.sections} />}
+      {docs.changelog && docs.changelog.entries.length > 0 && <Changelog lang={lang} intro={docs.changelog.intro} entries={docs.changelog.entries} latestVersion={app.latest.version} />}
+      <FileList app={app} lang={lang} />
+      {
+        more.length > 0 && (
+          <section class="sec" aria-labelledby="more-title">
+            <BigTitle text={s.moreBy} id="more-title" size="md" class="sec-title" />
+            <ul class="more">
+              {more.map((a) => (
+                <li class="reveal">
+                  <a href={localePath(lang, `/apps/${a.slug}`)}>
+                    <AppIcon app={a} size={56} />
+                    <span>
+                      <span class="more-name">{a.name}</span>
+                      <span class="more-tag">{pick(a.tagline, lang)}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+  </div>
   <QrDialog lang={lang} url={pageUrl} />
   <script>
     import '../scripts/app-page';
@@ -70,15 +84,44 @@ const pageUrl = new URL(localePath(lang, path), site.url).href;
 </Base>
 
 <style>
-  .credits {
+  .template-note {
+    padding-top: 24px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .more {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 12px;
+  }
+  .more a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    border-radius: var(--r-card);
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: background-color var(--dur-1) var(--ease), transform var(--dur-2) var(--ease);
+  }
+  .more a:hover {
+    background: var(--glass-2);
+    transform: translateY(-3px);
+  }
+  .more a > span {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 32px var(--pad) 0;
-    font-size: 12px;
-    color: var(--text-2);
+    min-width: 0;
   }
-  .credits span:first-child {
+  .more-name {
+    font-weight: 800;
+    font-size: 17px;
+  }
+  .more-tag {
     font-size: 14px;
+    color: var(--text-2);
   }
 </style>

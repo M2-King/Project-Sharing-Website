@@ -1,4 +1,5 @@
 ---
+import BigTitle from '../hz/BigTitle.astro';
 import { Image, getImage } from 'astro:assets';
 import Icon from '../Icon.astro';
 import type { App } from '../../lib/apps';
@@ -20,12 +21,10 @@ const shots = await Promise.all(
 );
 ---
 <section class="sec" id="screenshots" aria-labelledby="shots-title">
-  <div class="sec-head">
-    <h2 class="t-title" id="shots-title">{s.tabScreenshots}</h2>
-    <div class="shots-nav">
+  <BigTitle text={s.tabScreenshots} id="shots-title" size="xl" class="sec-title" />
+  <div class="shots-nav">
       <button class="nav-btn" type="button" data-shots-prev aria-label={s.previous}><Icon name="chevron-left" size={18} /></button>
       <button class="nav-btn" type="button" data-shots-next aria-label={s.next}><Icon name="chevron-right" size={18} /></button>
-    </div>
   </div>
   <div class="shots-wrap" data-shots>
     <ul class="shots">
@@ -70,7 +69,9 @@ const shots = await Promise.all(
 <style>
   .shots-nav {
     display: flex;
+    justify-content: flex-end;
     gap: 8px;
+    margin-bottom: 14px;
   }
   .nav-btn {
     display: grid;
@@ -78,7 +79,7 @@ const shots = await Promise.all(
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--glass-2);
     color: var(--text);
     transition: background-color var(--dur-1) var(--ease), transform var(--dur-2) var(--ease-out-back);
   }
@@ -87,7 +88,7 @@ const shots = await Promise.all(
     transform: scale(1.06);
   }
   .shots-wrap {
-    margin-inline: calc(var(--pad) * -1);
+    margin-inline: 0;
   }
   figcaption {
     font-size: 14px;
@@ -117,11 +118,11 @@ const shots = await Promise.all(
     padding-block: 4px 12px;
     width: max-content;
     margin: 0;
-    padding-inline: var(--pad);
+    padding-inline: 0;
   }
   .shots > li {
     scroll-snap-align: start;
-    scroll-margin-inline: var(--pad);
+    scroll-margin-inline: 0;
     flex: none;
   }
   .shots figure {
@@ -159,8 +160,8 @@ const shots = await Promise.all(
     display: block;
     height: clamp(260px, 32vw, 440px);
     aspect-ratio: var(--ratio);
-    border-radius: var(--r-card);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    border-radius: 18px;
+    box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px var(--line);
     overflow: hidden;
     position: relative;
     background: var(--surface);
