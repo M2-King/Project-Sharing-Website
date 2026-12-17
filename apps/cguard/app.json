@@ -9,11 +9,54 @@
     "en": "C Guard cleans safe junk by itself, shows what is using space, and moves big folders to another drive without breaking anything.",
     "zh": "C Guard 自动清理安全的垃圾文件，告诉你空间被谁占用，并把大文件夹搬到其他磁盘，而且不会弄坏任何东西。"
   },
+  "requires": {
+    "en": "Windows 10 / 11, 64-bit",
+    "zh": "Windows 10 / 11，64 位"
+  },
   "icon": "icon.png",
   "accent": "#1673D6",
-  "platforms": ["windows"],
+  "platforms": [
+    "windows"
+  ],
   "status": "stable",
   "order": 10,
+  "screenshots": [
+    {
+      "file": "01-home.png",
+      "caption": {
+        "en": "Home",
+        "zh": "主页"
+      }
+    },
+    {
+      "file": "02-needs-your-ok.png",
+      "caption": {
+        "en": "Needs your OK",
+        "zh": "需要你确认"
+      }
+    },
+    {
+      "file": "03-whats-using-space.png",
+      "caption": {
+        "en": "What's using space",
+        "zh": "空间占用"
+      }
+    },
+    {
+      "file": "04-phone-home.png",
+      "caption": {
+        "en": "Phone view",
+        "zh": "手机视图"
+      }
+    },
+    {
+      "file": "05-phone-needs-your-ok.png",
+      "caption": {
+        "en": "Needs your OK on a phone",
+        "zh": "在手机上确认"
+      }
+    }
+  ],
   "releases": [
     {
       "version": "1.6.1",

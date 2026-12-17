@@ -13,12 +13,9 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
 ---
 <section class="section app-sec" id="versions" aria-labelledby="versions-title">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="label reveal">{s.versionsLabel}</p>
-        <h2 class="headline reveal" id="versions-title" style="--i:1">{s.versionsTitle}</h2>
-      </div>
-      <p class="muted vs-note reveal" style="--i:2">{s.versionsNote}</p>
+    <div class="section-head reveal">
+      <h2 class="h2" id="versions-title">{s.tabVersions}</h2>
+      <p class="muted vs-note">{lang === 'zh' ? '旧版本一直可以下载。运行前可以用 SHA-256 校验文件。' : 'Older versions stay available. Check a file against its SHA-256 before you run it.'}</p>
     </div>
 
     <div class="vs">
@@ -28,7 +25,7 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
             <summary class="vs-sum">
               <span class="vs-ver num">{r.version}</span>
               <span class="label vs-date">{formatDate(r.date, lang)}</span>
-              {i === 0 && <span class="badge badge--stable">{s.latest}</span>}
+              {i === 0 && <span class="tag tag--solid vs-latest">{s.latest}</span>}
               <span class="vs-notes">{pick(r.notes, lang)}</span>
               <span class="label vs-count">{s.files(r.files.length)}</span>
               <span class="vs-chev" aria-hidden="true">
@@ -38,7 +35,7 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
             <ul class="vs-files">
               {r.files.map((f) => (
                 <li class="vs-file">
-                  <span class="chip vs-plat">{PLATFORM_LABEL[f.platform]}</span>
+                  <span class="tag vs-plat">{PLATFORM_LABEL[f.platform]}</span>
                   <span class="vs-name">
                     <span class="vs-label">{f.kind === 'link' ? new URL(f.url).host : f.label}</span>
                     <span class="label vs-meta">
@@ -61,7 +58,7 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
                     <span />
                   )}
                   <a
-                    class="btn btn--ghost btn--sm vs-dl"
+                    class="btn btn--line btn--sm vs-dl"
                     href={f.url}
                     {...(f.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}
                     aria-label={`${f.kind === 'link' ? s.open : s.download} ${f.kind === 'link' ? PLATFORM_LABEL[f.platform] : f.label}`}
@@ -121,7 +118,7 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
   }
   .vs-ver {
     font-size: 26px;
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1;
     min-width: 4.5em;
   }
@@ -132,7 +129,7 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .vs-rel:not(:has(.badge)) .vs-notes {
+  .vs-rel:not(:has(.vs-latest)) .vs-notes {
     grid-column: 3 / 5;
   }
   .vs-chev {
@@ -180,7 +177,7 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
     gap: 10px;
     height: 34px;
     padding: 0 12px;
-    border-radius: var(--r-pill);
+    border-radius: 4px;
     box-shadow: inset 0 0 0 1px var(--line);
     color: var(--text-2);
     transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
@@ -243,7 +240,7 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
       grid-column: 1;
       grid-row: 1;
     }
-    .vs-sum .badge {
+    .vs-sum .vs-latest {
       grid-column: 2;
       grid-row: 1;
       justify-self: start;

@@ -12,14 +12,14 @@ const s = t[lang];
 const svg = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } });
 ---
 <dialog class="sheet qr" data-qr-dialog aria-labelledby="qr-title">
-  <button class="btn btn--ghost btn--icon btn--sm qr-close" type="button" data-qr-close aria-label={s.close}>
+  <button class="btn btn--line btn--icon btn--sm qr-close" type="button" data-qr-close aria-label={s.close}>
     <Icon name="close" size={18} />
   </button>
-  <p class="label" id="qr-title">{s.qr}</p>
+  <p class="label label--w" id="qr-title">{s.qrTitle}</p>
   <div class="qr-code" set:html={svg} />
   <p class="qr-hint">{s.qrHint}</p>
   <p class="qr-url num">{url.replace(/^https?:\/\//, '')}</p>
-  <button class="btn btn--ghost btn--sm" type="button" data-copy={url}>
+  <button class="btn btn--line btn--sm" type="button" data-copy={url}>
     <Icon name="link" size={16} />
     <span data-copy-label>{s.copyLink}</span>
   </button>
@@ -48,7 +48,7 @@ const svg = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrection
     width: 220px;
     padding: 16px;
     background: #fff;
-    border-radius: 20px;
+    border-radius: 12px;
     margin-top: 4px;
   }
   .qr-code :global(svg) {

@@ -13,15 +13,12 @@ const s = t[lang];
 const SHOWN = 6;
 const first = entries.slice(0, SHOWN);
 const rest = entries.slice(SHOWN);
-const more = lang === 'zh' ? `显示更早的 ${rest.length} 个版本` : `Show ${rest.length} older ${rest.length === 1 ? 'version' : 'versions'}`;
+const more = s.olderVersions(rest.length);
 ---
 <section class="section app-sec" id="changelog" aria-labelledby="changelog-title">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="label reveal">{s.changelogLabel}</p>
-        <h2 class="headline reveal" id="changelog-title" style="--i:1">{s.changelogTitle}</h2>
-      </div>
+    <div class="section-head reveal">
+      <h2 class="h2" id="changelog-title">{s.tabChangelog}</h2>
     </div>
     {intro && <div class="prose reveal" set:html={intro} />}
     <ol class="tl">
@@ -32,7 +29,7 @@ const more = lang === 'zh' ? `显示更早的 ${rest.length} 个版本` : `Show 
               <p class="tl-ver num">{e.version}</p>
               <p class="label tl-date">
                 {e.date ? formatDate(e.date, lang) : ''}
-                {e.version === latestVersion && <span class="badge badge--stable tl-badge">{s.latest}</span>}
+                {e.version === latestVersion && <span class="tag tag--solid">{s.latest}</span>}
               </p>
             </div>
             <div class="prose tl-body" set:html={e.html} />
@@ -43,7 +40,7 @@ const more = lang === 'zh' ? `显示更早的 ${rest.length} 个版本` : `Show 
     {
       rest.length > 0 && (
         <details class="tl-more">
-          <summary class="btn btn--ghost btn--sm">{more}</summary>
+          <summary class="btn btn--line btn--sm">{more}</summary>
           <ol class="tl">
             {rest.map((e) => (
               <li class="tl-item">
@@ -70,17 +67,17 @@ const more = lang === 'zh' ? `显示更早的 ${rest.length} 个版本` : `Show 
   }
   .tl-item {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    gap: 24px clamp(24px, 5vw, 72px);
-    padding: 32px 0;
-    border-top: 1px solid var(--line);
-  }
-  .tl-item:last-child {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 24px 48px;
+    padding: 30px 0;
     border-bottom: 1px solid var(--line);
+  }
+  .tl-item:first-child {
+    padding-top: 6px;
   }
   .tl-ver {
     font-size: clamp(30px, 3vw, 40px);
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1;
     letter-spacing: 0.01em;
   }
@@ -89,10 +86,6 @@ const more = lang === 'zh' ? `显示更早的 ${rest.length} 个版本` : `Show 
     display: flex;
     align-items: center;
     gap: 12px;
-  }
-  .tl-badge {
-    height: 22px;
-    font-size: 10px;
   }
   .tl-body {
     padding-top: 4px;

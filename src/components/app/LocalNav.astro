@@ -14,9 +14,9 @@ const s = t[lang];
 const primary = defaultFile(app);
 ---
 <nav class="lnav" aria-label={app.name}>
-  <div class="container lnav-inner">
-    <a class="lnav-app" href="#top" aria-label={app.name}>
-      <AppIcon app={app} size={26} />
+  <div class="container lnav-in">
+    <a class="lnav-app" href="#top">
+      <AppIcon app={app} size={24} />
       <span>{app.name}</span>
     </a>
     <ul class="lnav-links">
@@ -30,7 +30,7 @@ const primary = defaultFile(app);
         ))
       }
     </ul>
-    <a class="btn btn--primary btn--sm lnav-dl" href={primary.url} data-dl-mini {...(primary.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}>
+    <a class="btn btn--solid btn--sm lnav-dl" href={primary.url} data-dl-mini {...(primary.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}>
       {primary.kind === 'link' ? s.open : s.download}
     </a>
   </div>
@@ -42,29 +42,33 @@ const primary = defaultFile(app);
     top: var(--nav-h);
     z-index: 40;
     height: 52px;
-    background: rgba(10, 10, 11, 0.72);
+    margin-top: clamp(40px, 5vw, 64px);
+    background: rgba(0, 0, 0, 0.7);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: 1px solid var(--line);
+    border-block: 1px solid var(--line);
   }
-  .lnav-inner {
+  .lnav-in {
     height: 100%;
     display: flex;
     align-items: center;
-    gap: 28px;
+    gap: 32px;
   }
   .lnav-app {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-weight: 620;
-    letter-spacing: -0.01em;
+    gap: 12px;
     flex: none;
+    font-family: var(--font-din);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   .lnav-links {
     list-style: none;
     display: flex;
-    gap: 4px;
+    gap: 28px;
     margin: 0 0 0 auto;
     padding: 0;
     overflow-x: auto;
@@ -74,22 +78,41 @@ const primary = defaultFile(app);
     display: none;
   }
   .lnav-links a {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    height: 32px;
-    padding: 0 12px;
-    border-radius: var(--r-pill);
-    font-size: 14px;
+    height: 50px;
+    font-family: var(--font-din);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
     color: var(--text-2);
     white-space: nowrap;
-    transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+    transition: color var(--dur-1) var(--ease);
   }
-  .lnav-links a:hover {
-    color: var(--text);
+  :global(:lang(zh)) .lnav-links a {
+    letter-spacing: 0.06em;
+    font-size: 13px;
   }
+  .lnav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0.18em;
+    bottom: -1px;
+    height: 2px;
+    background: var(--text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-2) var(--ease);
+  }
+  .lnav-links a:hover,
   .lnav-links a[aria-current='true'] {
     color: var(--text);
-    background: rgba(255, 255, 255, 0.08);
+  }
+  .lnav-links a[aria-current='true']::after {
+    transform: scaleX(1);
   }
   .lnav-dl {
     flex: none;
@@ -98,18 +121,16 @@ const primary = defaultFile(app);
     .lnav-app span {
       display: none;
     }
-    .lnav-inner {
-      gap: 12px;
+    .lnav-in {
+      gap: 16px;
     }
     .lnav-links {
       margin-left: 0;
       flex: 1;
+      gap: 22px;
       -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
       mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
       padding-right: 20px;
-    }
-    .lnav-links a {
-      padding: 0 10px;
     }
   }
 </style>

@@ -22,21 +22,21 @@ const docs = docsFor(app, lang);
 const path = `/apps/${app.slug}`;
 const sections = [
   { id: 'overview', label: s.tabOverview, show: true },
+  { id: 'screenshots', label: s.tabScreenshots, show: app.screenshotList.length > 0 },
   { id: 'install', label: s.tabInstall, show: !!docs.install?.sections.length || !!docs.install?.intro },
   { id: 'changelog', label: s.tabChangelog, show: !!docs.changelog?.entries.length },
-  { id: 'screenshots', label: s.tabScreenshots, show: app.screenshotList.length > 0 },
   { id: 'versions', label: s.tabVersions, show: true },
 ].filter((x) => x.show);
 const pageUrl = new URL(localePath(lang, path), site.url).href;
 ---
-<Base lang={lang} path={path} title={app.name} description={`${pick(app.tagline, lang)} ${pick(app.description, lang)}`.trim()} ogImage={`/og/${app.slug}.png`}>
+<Base lang={lang} path={path} title={app.name} description={`${pick(app.tagline, lang)} ${pick(app.description, lang)}`.trim()} ogImage={`/og/${app.slug}.png`} noindex={app.template || app.hidden}>
   <div id="top"></div>
   <AppHero app={app} lang={lang} />
   <LocalNav app={app} lang={lang} sections={sections} />
-  <Overview app={app} lang={lang} html={docs.readme} />
+  <Overview app={app} lang={lang} readme={docs.readme} />
+  {app.screenshotList.length > 0 && <Screenshots app={app} lang={lang} />}
   {docs.install && (docs.install.sections.length > 0 || docs.install.intro) && <Install lang={lang} intro={docs.install.intro} sections={docs.install.sections} />}
   {docs.changelog && docs.changelog.entries.length > 0 && <Changelog lang={lang} intro={docs.changelog.intro} entries={docs.changelog.entries} latestVersion={app.latest.version} />}
-  {app.screenshotList.length > 0 && <Screenshots app={app} lang={lang} />}
   <Versions app={app} lang={lang} />
   <QrDialog lang={lang} url={pageUrl} />
   <script>

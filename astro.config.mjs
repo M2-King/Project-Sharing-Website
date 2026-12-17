@@ -2,11 +2,15 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-/** Reload the dev server page when anything in apps/ or blocks/ changes. */
+/**
+ * Reload the dev server page when anything in apps/ or blocks/ changes.
+ * @type {import('vite').Plugin}
+ */
 const watchContent = {
   name: 'watch-app-content',
   configureServer(server) {
     server.watcher.add(['apps/**', 'blocks/**']);
+    /** @param {string} file */
     const reload = (file) => {
       if (/[\\/](apps|blocks)[\\/]/.test(file)) server.ws.send({ type: 'full-reload' });
     };

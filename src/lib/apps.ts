@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ImageMetadata } from 'astro';
 import { appSchema, formatIssues, type AppJson, type Localized, type Platform, type Release } from './schema';
-import { readLocalized, renderDoc, renderInstall, renderChangelog } from './markdown';
+import { readLocalized, renderReadme, renderInstall, renderChangelog } from './markdown';
 import { pick, type Lang } from './i18n';
 
 const ROOT = process.cwd();
@@ -93,7 +93,7 @@ function loadOne(slug: string): App {
 
 let cache: App[] | null = null;
 
-/** All apps, sorted by `order`, then newest release. Hidden apps are left out unless asked for. */
+/** All apps, sorted by `order`, then newest release. Hidden and template apps are left out unless asked for. */
 export function getApps(opts: { includeHidden?: boolean } = {}): App[] {
   if (!cache || import.meta.env.DEV) {
     if (!fs.existsSync(APPS_DIR)) return [];
@@ -108,7 +108,7 @@ export function getApps(opts: { includeHidden?: boolean } = {}): App[] {
       .map(loadOne)
       .sort((a, b) => a.order - b.order || b.latest.date.localeCompare(a.latest.date) || a.name.localeCompare(b.name));
   }
-  return opts.includeHidden ? cache : cache.filter((a) => !a.hidden);
+  return opts.includeHidden ? cache : cache.filter((a) => !a.hidden && !a.template);
 }
 
 export function getApp(slug: string): App | undefined {
@@ -144,7 +144,7 @@ export function docsFor(app: App, lang: Lang) {
   const install = readLocalized(app.dir, 'INSTALL', lang);
   const changelog = readLocalized(app.dir, 'CHANGELOG', lang);
   return {
-    readme: readme ? renderDoc(readme.text, readme.lang, readme.file) : '',
+    readme: readme ? renderReadme(readme.text, readme.lang, readme.file) : null,
     install: install ? renderInstall(install.text, install.lang, install.file) : null,
     changelog: changelog ? renderChangelog(changelog.text, changelog.lang, changelog.file) : null,
   };

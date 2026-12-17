@@ -9,6 +9,10 @@
     "en": "Use this folder as a starting point: every field, file and section an app can have.",
     "zh": "以这个文件夹为起点：应用可以拥有的每个字段、文件和板块。"
   },
+  "requires": {
+    "en": "Windows 10+, macOS 13+, iOS 17+, Android 10+",
+    "zh": "Windows 10+、macOS 13+、iOS 17+、Android 10+"
+  },
   "icon": "icon.png",
   "platforms": [
     "windows",

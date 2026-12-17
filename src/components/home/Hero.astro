@@ -1,168 +1,161 @@
 ---
 import Sky from './Sky.astro';
 import Icon from '../Icon.astro';
-import { getApps, latestReleases, platformsOf } from '../../lib/apps';
-import { formatDate, localePath, t, type Lang } from '../../lib/i18n';
+import { latestReleases } from '../../lib/apps';
+import { formatDate, localePath, PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const s = t[lang];
-const apps = getApps();
 const newest = latestReleases(1)[0];
-const pad = (n: number) => String(n).padStart(2, '0');
+const letters = (word: string, offset: number) => [...word].map((ch, i) => ({ ch, i: i + offset }));
 ---
 <section class="hero">
   <Sky />
-  <div class="container hero-content">
-    <p class="label label--lg hero-label reveal">{s.heroLabel}</p>
-    <h1 class="display hero-title reveal" style="--i:1">
-      <span>{s.heroTitle[0]}</span>
-      <span class="dim">{s.heroTitle[1]}</span>
+  <div class="container hero-in">
+    <p class="label label--w hero-kicker">{s.heroKicker}</p>
+    <h1 class="mark" aria-label="Tim King">
+      <span class="mark-word" aria-hidden="true">{letters('TIM', 0).map((l) => <span class="ch" style={`--d:${l.i}`}>{l.ch}</span>)}</span>
+      <span class="mark-word" aria-hidden="true">{letters('KING', 3).map((l) => <span class="ch" style={`--d:${l.i}`}>{l.ch}</span>)}</span>
     </h1>
-    <p class="lede hero-lede reveal" style="--i:2">{s.heroIntro}</p>
-    <div class="hero-cta reveal" style="--i:3">
-      <a class="btn btn--primary btn--lg" href="#apps">
-        {s.heroBrowse}
-        <Icon name="arrow-down" size={18} />
-      </a>
+    <div class="block">
+      <p class="intro">{s.heroIntro}</p>
       {
         newest && (
-          <a class="btn btn--ghost btn--lg hero-latest" href={localePath(lang, `/apps/${newest.app.slug}`)}>
-            <span class="label hero-latest-label">{s.heroLatest}</span>
-            <span>
+          <a class="latest" href={localePath(lang, `/apps/${newest.app.slug}`)}>
+            <span class="label">{s.heroLatest}</span>
+            <span class="latest-name">
               {newest.app.name} <span class="num">{newest.release.version}</span>
             </span>
-            <Icon name="arrow-right" size={18} />
+            <span class="label">
+              {formatDate(newest.release.date, lang)} · {[...new Set(newest.release.files.map((f) => PLATFORM_LABEL[f.platform]))].join(' · ')}
+            </span>
+            <span class="latest-go" aria-hidden="true">
+              <Icon name="arrow-right" size={20} />
+            </span>
           </a>
         )
       }
     </div>
-  </div>
-  <div class="container">
-    <dl class="hero-stats reveal" style="--i:4">
-      <div>
-        <dt class="label">{s.statApps}</dt>
-        <dd class="num">{pad(apps.length)}</dd>
-      </div>
-      <div>
-        <dt class="label">{s.statPlatforms}</dt>
-        <dd class="num">{pad(platformsOf(apps).length)}</dd>
-      </div>
-      {
-        newest && (
-          <div>
-            <dt class="label">{s.statUpdated}</dt>
-            <dd class="num">{formatDate(newest.release.date, lang)}</dd>
-          </div>
-        )
-      }
-    </dl>
   </div>
 </section>
 
 <style>
   .hero {
     position: relative;
-    min-height: min(100svh, 980px);
+    min-height: min(100svh, 940px);
     margin-top: calc(var(--nav-h) * -1);
-    padding-top: calc(var(--nav-h) + clamp(96px, 16vh, 180px));
+    padding-top: calc(var(--nav-h) + 120px);
+    padding-bottom: 40px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-end;
     isolation: isolate;
   }
   .hero > :global(.sky) {
     z-index: -1;
   }
-  .hero-content {
+  .hero-kicker {
+    margin-bottom: clamp(10px, 1.6vw, 22px);
+  }
+  /* The wordmark fills the container width. D-DIN Bold "TIM KING" is ~3.9em wide. */
+  .mark {
+    font-family: var(--font-din);
+    font-weight: 700;
+    font-size: min(calc((100vw - var(--gutter) * 2) / 3.94), calc(var(--container) / 3.94));
+    line-height: 0.78;
+    letter-spacing: 0;
+    display: flex;
+    gap: 0.22em;
+    white-space: nowrap;
+    margin-left: -0.04em;
+  }
+  .mark-word {
+    display: inline-flex;
+    overflow: hidden;
+    padding-top: 0.06em;
+    margin-top: -0.06em;
+  }
+  .ch {
+    display: inline-block;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .ch {
+      animation: rise 900ms var(--ease) both;
+      animation-delay: calc(120ms + var(--d) * 55ms);
+    }
+    :global(html.js) .block,
+    :global(html.js) .hero-kicker {
+      animation: fade 900ms var(--ease) 520ms both;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    gap: 32px 64px;
+    align-items: end;
+    margin-top: clamp(28px, 3.5vw, 48px);
+    padding-top: 24px;
+    border-top: 1px solid var(--line-2);
+  }
+  .intro {
+    font-size: clamp(18px, 1.7vw, 22px);
+    line-height: 1.5;
+    max-width: 30em;
+    color: #d6d6db;
+  }
+  .latest {
     position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 18px 56px 18px 20px;
+    border-radius: var(--r-sm);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    background: rgba(255, 255, 255, 0.02);
+    transition: background-color var(--dur-1) var(--ease);
   }
-  .hero-label {
-    margin-bottom: 28px;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 14px;
+  .latest:hover {
+    background: rgba(255, 255, 255, 0.06);
   }
-  .hero-label::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 14px 2px var(--accent-glow);
-  }
-  .hero-title {
-    max-width: 16ch;
-  }
-  .hero-title span {
-    display: block;
-  }
-  .hero-title .dim {
-    color: var(--text-2);
-  }
-  :global(:lang(zh)) .hero-title {
-    max-width: 11em;
-  }
-  .hero-lede {
-    margin-top: 32px;
-    max-width: 34em;
-  }
-  .hero-cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 40px;
-  }
-  .hero-latest {
-    gap: 12px;
-  }
-  .hero-latest-label {
-    font-size: 10px;
-    color: var(--text-2);
-    padding-right: 12px;
-    border-right: 1px solid var(--line-2);
-  }
-  .hero-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0;
-    margin: clamp(72px, 12vh, 140px) 0 0;
-    padding: 28px 0 8px;
-    border-top: 1px solid var(--line);
-  }
-  .hero-stats > div {
-    padding-right: clamp(28px, 6vw, 88px);
-  }
-  .hero-stats > div + div {
-    padding-left: clamp(20px, 3vw, 32px);
-    border-left: 1px solid var(--line);
-  }
-  .hero-stats dt {
-    margin-bottom: 10px;
-  }
-  .hero-stats dd {
-    margin: 0;
-    text-transform: uppercase;
-    font-size: clamp(26px, 3vw, 40px);
-    font-weight: 500;
+  .latest-name {
+    font-family: var(--font-din);
+    font-weight: 700;
+    font-size: 24px;
     letter-spacing: 0.02em;
-    line-height: 1;
+    text-transform: uppercase;
+    line-height: 1.1;
   }
-  @media (max-width: 560px) {
-    .hero-cta .btn {
-      width: 100%;
+  .latest-go {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    translate: 0 -50%;
+    transition: transform var(--dur-2) var(--ease);
+  }
+  .latest:hover .latest-go {
+    transform: translateX(4px);
+  }
+  @media (max-width: 760px) {
+    .hero {
+      min-height: min(92svh, 760px);
+      padding-bottom: 24px;
     }
-    .hero-stats > div {
-      padding-right: 22px;
-    }
-    .hero-stats > div + div {
-      padding-left: 18px;
-    }
-    .hero-stats dd {
-      font-size: 24px;
+    .block {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
     }
   }
 </style>

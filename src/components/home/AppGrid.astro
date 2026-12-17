@@ -1,10 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import AppIcon from '../AppIcon.astro';
-import PlatformChips from '../PlatformChips.astro';
-import StatusBadge from '../StatusBadge.astro';
 import Icon from '../Icon.astro';
 import { getApps, platformsOf } from '../../lib/apps';
-import { localePath, pick, PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
+import { formatDate, localePath, pick, PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
 
 interface Props {
   lang: Lang;
@@ -13,53 +12,69 @@ const { lang } = Astro.props;
 const s = t[lang];
 const apps = getApps();
 const platforms = platformsOf(apps);
+const pad = (n: number) => String(n).padStart(2, '0');
+const heroShot = (app: (typeof apps)[number]) => app.screenshotList.find((x) => x.image.width > x.image.height) ?? app.screenshotList[0];
 ---
 <section class="section" id="apps" aria-labelledby="apps-title">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="label reveal">{s.appsLabel}</p>
-        <h2 class="headline reveal" id="apps-title" style="--i:1">{s.appsTitle}</h2>
-      </div>
-      <p class="apps-count num reveal" style="--i:2" aria-live="polite">
-        <span data-count>{String(apps.length).padStart(2, '0')}</span>
-        <span class="label">{s.navApps}</span>
-      </p>
-    </div>
-
-    <div class="toolbar reveal" style="--i:2">
-      <div class="filters" role="group" aria-label={s.filterLabel}>
-        <button type="button" class="filter" data-filter="all" aria-pressed="true">{s.filterAll}</button>
-        {platforms.map((p) => <button type="button" class="filter" data-filter={p} aria-pressed="false">{PLATFORM_LABEL[p]}</button>)}
-      </div>
-      <button class="search-inline" type="button" data-open-search>
-        <Icon name="search" size={17} />
-        <span>{s.searchPlaceholder}</span>
-        <span class="kbd" data-kbd-mod>Ctrl K</span>
-      </button>
-    </div>
-
-    <ul class="grid">
+    <div class="section-head reveal">
+      <h2 class="h2" id="apps-title">{s.appsTitle}<sup class="num" data-count>{pad(apps.length)}</sup></h2>
       {
-        apps.map((app, i) => (
-          <li class="reveal" style={`--i:${i % 3}`} data-platforms={app.platforms.join(' ')}>
-            <a class="card card--lift app-card" href={localePath(lang, `/apps/${app.slug}`)}>
-              <div class="app-card-top">
-                <AppIcon app={app} size={68} transition />
-                <StatusBadge status={app.status} lang={lang} template={app.template} />
-              </div>
-              <h3 class="app-card-name" style={`view-transition-name:name-${app.slug}`}>{app.name}</h3>
-              <p class="app-card-tag">{pick(app.tagline, lang)}</p>
-              <div class="app-card-foot">
-                <PlatformChips platforms={app.platforms} max={3} />
-                <span class="num app-card-ver">v{app.latest.version}</span>
-              </div>
-            </a>
-          </li>
-        ))
+        platforms.length > 1 && (
+          <div class="filters" role="group" aria-label={s.filterLabel}>
+            <button type="button" data-filter="all" aria-pressed="true">{s.filterAll}</button>
+            {platforms.map((p) => (
+              <button type="button" data-filter={p} aria-pressed="false">
+                {PLATFORM_LABEL[p]}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <ul class:list={['apps', { 'apps--one': apps.length === 1 }]}>
+      {
+        apps.map((app, i) => {
+          const shot = heroShot(app);
+          return (
+            <li class="reveal" style={`--i:${i % 2}`} data-platforms={app.platforms.join(' ')}>
+              <a class="card card--lift app" href={localePath(lang, `/apps/${app.slug}`)} style={app.accent ? `--app-accent:${app.accent}` : undefined}>
+                <div class="app-media">
+                  {shot ? (
+                    <Image class="app-shot" src={shot.image} alt="" width={1100} densities={[1, 2]} format="webp" loading={i < 2 ? 'eager' : 'lazy'} />
+                  ) : (
+                    <div class="app-plate">
+                      <AppIcon app={app} size={140} />
+                    </div>
+                  )}
+                </div>
+                <div class="app-body">
+                  <div class="app-id">
+                    <AppIcon app={app} size={52} transition />
+                    <div>
+                      <h3 class="h3 app-name" style={`view-transition-name:name-${app.slug}`}>{app.name}</h3>
+                      <p class="app-tag">{pick(app.tagline, lang)}</p>
+                    </div>
+                  </div>
+                  <div class="app-meta">
+                    <span class="label">{app.platforms.map((p) => PLATFORM_LABEL[p]).join(' · ')}</span>
+                    <span class="label">
+                      <span class="num">v{app.latest.version}</span> · {formatDate(app.latest.date, lang)}
+                    </span>
+                    {app.status !== 'stable' && <span class="tag">{s.status[app.status]}</span>}
+                    <span class="app-go" aria-hidden="true">
+                      <Icon name="arrow-right" size={20} />
+                    </span>
+                  </div>
+                </div>
+              </a>
+            </li>
+          );
+        })
       }
     </ul>
-    <p class="grid-empty muted" data-empty hidden>{s.filterEmpty}</p>
+    <p class="empty muted" data-empty hidden>{s.filterEmpty}</p>
   </div>
 </section>
 
@@ -93,138 +108,192 @@ const platforms = platformsOf(apps);
 </script>
 
 <style>
-  .apps-count {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    font-size: 40px;
-    line-height: 1;
-    font-weight: 500;
-  }
-  .toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 28px;
-  }
   .filters {
     display: flex;
-    gap: 6px;
+    gap: 22px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 4px;
-    margin: -4px;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
-    padding-right: 24px;
+    padding-bottom: 4px;
   }
   .filters::-webkit-scrollbar {
     display: none;
   }
-  .filter {
+  .filters button {
+    position: relative;
     flex: none;
-    height: 36px;
-    padding: 0 16px;
-    border-radius: var(--r-pill);
-    font-family: var(--font-label);
-    font-size: 12px;
+    padding: 6px 0;
+    font-family: var(--font-din);
+    font-size: 12.5px;
     font-weight: 500;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--text-2);
-    box-shadow: inset 0 0 0 1px var(--line);
-    transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+    transition: color var(--dur-1) var(--ease);
   }
-  .filter:hover {
-    color: var(--text);
-  }
-  .filter[aria-pressed='true'] {
+  .filters button::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0.18em;
+    bottom: 0;
+    height: 1px;
     background: var(--text);
-    color: #000;
-    box-shadow: none;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-2) var(--ease);
   }
-  .search-inline {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    height: 36px;
-    padding: 0 8px 0 14px;
-    border-radius: var(--r-pill);
-    color: var(--text-2);
-    box-shadow: inset 0 0 0 1px var(--line);
-    font-size: 14px;
-  }
-  .search-inline:hover {
+  .filters button:hover,
+  .filters button[aria-pressed='true'] {
     color: var(--text);
   }
-  .search-inline span:not(.kbd) {
-    min-width: 120px;
-    text-align: left;
+  .filters button[aria-pressed='true']::after {
+    transform: scaleX(1);
   }
-  .grid {
+
+  .apps {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
   }
-  .app-card {
+  .app {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 28px;
-    min-height: 300px;
+    overflow: hidden;
   }
-  .app-card-top {
+  .app-media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #0b0c0e;
+    border-bottom: 1px solid var(--line);
+  }
+  .app-media :global(.app-shot) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    transition: transform var(--dur-3) var(--ease);
+  }
+  .app-plate {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(60% 70% at 50% 55%, color-mix(in srgb, var(--app-accent, #8e9bb3) 16%, transparent), transparent 70%),
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 25%,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 12.5% 100%;
+    transition: transform var(--dur-3) var(--ease);
+  }
+  .app-plate :global(.app-icon) {
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+  }
+  @media (hover: hover) {
+    .app:hover :global(.app-shot),
+    .app:hover .app-plate {
+      transform: scale(1.03);
+    }
+    .app:hover .app-go {
+      transform: translateX(4px);
+      color: var(--text);
+    }
+  }
+  .app-body {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 36px;
+    flex-direction: column;
+    gap: 22px;
+    padding: 26px 28px 24px;
+    flex: 1;
   }
-  .app-card-name {
-    font-size: 26px;
-    font-weight: 630;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+  .app-id {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+  .app-name {
     width: fit-content;
   }
-  .app-card-tag {
-    margin-top: 8px;
+  .app-tag {
+    margin-top: 6px;
     color: var(--text-2);
     font-size: 16px;
     line-height: 1.45;
   }
-  .app-card-foot {
+  .app-meta {
     margin-top: auto;
-    padding-top: 28px;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 8px 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
   }
-  .app-card-ver {
+  .app-go {
+    margin-left: auto;
     color: var(--text-2);
-    font-size: 15px;
-    white-space: nowrap;
-    align-self: flex-end;
+    transition: transform var(--dur-2) var(--ease), color var(--dur-1) var(--ease);
   }
-  .grid-empty {
+
+  /* One app: show it as a wide feature card. */
+  .apps--one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 900px) {
+    .apps--one .app,
+    .apps > li:first-child:nth-last-child(odd) .app {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+    .apps > li:first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .apps--one .app-media,
+    .apps > li:first-child:nth-last-child(odd) .app-media {
+      order: 2;
+      aspect-ratio: auto;
+      min-height: 440px;
+      border-bottom: 0;
+      border-left: 1px solid var(--line);
+    }
+    .apps--one .app-body,
+    .apps > li:first-child:nth-last-child(odd) .app-body {
+      padding: 40px;
+      justify-content: space-between;
+    }
+    .apps--one .app-name,
+    .apps > li:first-child:nth-last-child(odd) .app-name {
+      font-size: clamp(32px, 3.4vw, 48px);
+    }
+    .apps--one .app-id,
+    .apps > li:first-child:nth-last-child(odd) .app-id {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 28px;
+    }
+    .apps--one .app-tag,
+    .apps > li:first-child:nth-last-child(odd) .app-tag {
+      font-size: 19px;
+      margin-top: 14px;
+      max-width: 24em;
+    }
+  }
+  @media (max-width: 760px) {
+    .apps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .app-body {
+      padding: 22px 20px 20px;
+    }
+    .app-id {
+      align-items: flex-start;
+    }
+  }
+  .empty {
     padding: 48px 0;
     text-align: center;
-  }
-  @media (max-width: 720px) {
-    .search-inline {
-      display: none;
-    }
-    .apps-count {
-      font-size: 32px;
-    }
-    .app-card {
-      min-height: 0;
-      padding: 24px;
-    }
   }
 </style>

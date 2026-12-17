@@ -1,6 +1,6 @@
 ---
-// Hero background: a star field and orbit lines. Pure CSS animation of transform/opacity,
-// so it runs on the compositor and costs almost no CPU.
+// Hero background: a slow star field.
+// Only transform/opacity are animated, so it runs on the compositor.
 function rng(seed: number) {
   return () => {
     seed |= 0;
@@ -14,66 +14,26 @@ function stars(seed: number, count: number, maxR: number) {
   const r = rng(seed);
   return Array.from({ length: count }, () => {
     const x = (r() * 1600).toFixed(1);
-    const y = (r() * 1000).toFixed(1);
-    const size = (0.4 + r() * r() * maxR).toFixed(2);
-    const o = (0.25 + r() * 0.75).toFixed(2);
+    const y = (r() * 900).toFixed(1);
+    const size = (0.35 + r() * r() * maxR).toFixed(2);
+    const o = (0.2 + r() * 0.7).toFixed(2);
     return `<circle cx="${x}" cy="${y}" r="${size}" fill-opacity="${o}"/>`;
   }).join('');
 }
-const layerA = stars(7, 170, 1.1);
-const layerB = stars(19, 60, 1.6);
-const layerC = stars(41, 26, 2.0);
-
-// Orbits: radius (as % of the orbit box) and period in seconds.
-const orbits = [
-  { r: 18, period: 46, sat: true },
-  { r: 29, period: 90, sat: true },
-  { r: 41, period: 150, sat: false },
-  { r: 50, period: 240, sat: true },
-];
-const TILT = -18; // degrees
-const FLAT = 0.34; // ellipse height / width
+const far = stars(7, 220, 0.9);
+const near = stars(23, 70, 1.4);
+const bright = stars(51, 14, 1.9);
 ---
 <div class="sky" aria-hidden="true">
-  <div class="sky-par">
-    <svg class="stars stars-a" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" fill="#fff" set:html={layerA} />
-    <svg class="stars stars-b" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" fill="#fff" set:html={layerB} />
-    <svg class="stars stars-c" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" fill="#e8f0ff" set:html={layerC} />
+  <div class="layer layer-far">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="#fff" set:html={far} />
   </div>
-
-  <div class="orbit-par">
-    <div class="orbit-box" style={`--tilt:${TILT}deg; --flat:${FLAT}`}>
-      <svg class="orbit-lines" viewBox="-50 -50 100 100" fill="none">
-        <g transform={`rotate(${TILT})`}>
-          {
-            orbits.map((o, i) => (
-              <ellipse
-                rx={o.r}
-                ry={o.r * FLAT}
-                stroke="#fff"
-                stroke-opacity={i === 3 ? 0.07 : 0.13}
-                stroke-dasharray={i === 2 ? '0.4 0.9' : undefined}
-                vector-effect="non-scaling-stroke"
-              />
-            ))
-          }
-        </g>
-      </svg>
-      <div class="core"><span class="core-glow"></span><span class="core-dot"></span></div>
-      <div class="flatten">
-        {
-          orbits.filter((o) => o.sat).map((o, i) => (
-            <div class="orbit" style={`--r:${o.r}%; --period:${o.period}s; --start:${i * 137}deg`}>
-              <span class="sat-pos">
-                <span class="sat" />
-              </span>
-            </div>
-          ))
-        }
-      </div>
-    </div>
+  <div class="layer layer-near">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="#fff" set:html={near} />
   </div>
-  <div class="horizon"></div>
+  <div class="layer layer-bright">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="#eef3ff" set:html={bright} />
+  </div>
 </div>
 
 <style>
@@ -84,218 +44,54 @@ const FLAT = 0.34; // ellipse height / width
     pointer-events: none;
     contain: strict;
   }
-  .sky::after {
-    /* fade into the page */
-    content: '';
+  .layer {
     position: absolute;
-    inset: auto 0 0 0;
-    height: 40%;
-    background: linear-gradient(to bottom, transparent, var(--bg));
+    inset: -6% -6% 0 -6%;
   }
-  .sky-par,
-  .orbit-par {
-    position: absolute;
-    inset: 0;
+  .layer svg {
+    width: 100%;
+    height: 100%;
   }
-  .stars {
-    position: absolute;
-    inset: -4%;
-    width: 108%;
-    height: 108%;
+  .layer-far {
+    opacity: 0.55;
+    animation: drift 220s linear infinite alternate;
   }
-  .stars-a {
-    opacity: 0.7;
+  .layer-near {
+    animation: drift 140s linear infinite alternate-reverse, twinkle 6s ease-in-out infinite alternate;
   }
-  .stars-b {
-    animation: twinkle 5.5s ease-in-out infinite alternate;
-  }
-  .stars-c {
-    animation: twinkle 7s ease-in-out -3s infinite alternate;
-  }
-  @keyframes twinkle {
-    from {
-      opacity: 0.15;
-    }
-    to {
-      opacity: 0.95;
-    }
-  }
-  .sky-par {
-    animation: drift 160s linear infinite alternate;
+  .layer-bright {
+    animation: twinkle 8s ease-in-out -4s infinite alternate;
   }
   @keyframes drift {
     to {
-      transform: translate3d(-3%, 1.5%, 0);
+      transform: translate3d(-4%, 1%, 0);
     }
   }
-
-  .orbit-box {
-    position: absolute;
-    width: min(1180px, 120vw);
-    aspect-ratio: 1;
-    left: 72%;
-    top: 46%;
-    translate: -50% -50%;
-  }
-  .orbit-lines {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-  .core {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-  }
-  .core-glow {
-    position: absolute;
-    width: 360px;
-    height: 360px;
-    left: -180px;
-    top: -180px;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(232, 240, 255, 0.28), rgba(232, 240, 255, 0.06) 45%, transparent 75%);
-    animation: breathe 9s ease-in-out infinite alternate;
-  }
-  .core-dot {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    left: -6px;
-    top: -6px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 18px 4px rgba(232, 240, 255, 0.55), 0 0 60px 16px rgba(232, 240, 255, 0.18);
-  }
-  @keyframes breathe {
+  @keyframes twinkle {
     from {
-      transform: scale(0.9);
-      opacity: 0.75;
+      opacity: 0.25;
     }
     to {
-      transform: scale(1.08);
       opacity: 1;
     }
   }
-  /* Satellites: a rotating circle inside a squashed, tilted frame traces the ellipse.
-     The dot counter-rotates and un-squashes so it stays round. Transforms only. */
-  .flatten {
-    position: absolute;
-    inset: 0;
-    transform: rotate(var(--tilt)) scaleY(var(--flat));
-  }
-  .orbit {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: calc(var(--r) * 2);
-    height: calc(var(--r) * 2);
-    margin-left: calc(var(--r) * -1);
-    margin-top: calc(var(--r) * -1);
-    animation: spin var(--period) linear infinite;
-    animation-delay: calc(var(--period) * -0.37);
-  }
-  .sat-pos {
-    position: absolute;
-    left: 50%;
-    top: 0;
-  }
-  .sat {
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    left: -3px;
-    top: -3px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 10px 2px rgba(232, 240, 255, 0.6);
-    animation: counter var(--period) linear infinite;
-    animation-delay: calc(var(--period) * -0.37);
-  }
-  @keyframes spin {
-    from {
-      transform: rotate(var(--start));
-    }
-    to {
-      transform: rotate(calc(var(--start) + 360deg));
-    }
-  }
-  @keyframes counter {
-    from {
-      transform: rotate(calc(var(--start) * -1)) scaleY(calc(1 / var(--flat)));
-    }
-    to {
-      transform: rotate(calc(var(--start) * -1 - 360deg)) scaleY(calc(1 / var(--flat)));
-    }
-  }
-
-  .horizon {
-    position: absolute;
-    left: 50%;
-    bottom: -128vw;
-    width: 220vw;
-    height: 140vw;
-    translate: -50% 0;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, #050506 96%, transparent 100%);
-    box-shadow: 0 -1px 0 rgba(232, 240, 255, 0.35), 0 -30px 120px -20px rgba(200, 220, 255, 0.16);
-  }
-
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      .orbit-par {
-        animation: par-orbits linear both;
+      .sky {
+        animation: sky-par linear both;
         animation-timeline: scroll(root);
         animation-range: 0 100vh;
       }
-      .horizon {
-        animation: par-horizon linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 100vh;
-      }
-      @keyframes par-orbits {
+      @keyframes sky-par {
         to {
-          transform: translate3d(0, 18vh, 0) scale(0.94);
-          opacity: 0.35;
+          transform: translate3d(0, 22vh, 0);
         }
       }
-      @keyframes par-horizon {
-        to {
-          transform: translate3d(0, -6vh, 0);
-        }
-      }
-    }
-  }
-
-  @media (max-width: 760px) {
-    .orbit-box {
-      width: 170vw;
-      left: 92%;
-      top: 13%;
-    }
-    .core-glow {
-      width: 240px;
-      height: 240px;
-      left: -120px;
-      top: -120px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .orbit,
-    .sat,
-    .sky-par,
-    .stars-b,
-    .stars-c,
-    .core-glow {
+    .layer {
       animation: none !important;
-    }
-    .orbit {
-      transform: rotate(var(--start));
-    }
-    .sat {
-      transform: rotate(calc(var(--start) * -1)) scaleY(calc(1 / var(--flat)));
     }
   }
 </style>

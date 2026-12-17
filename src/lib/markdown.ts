@@ -157,6 +157,15 @@ export function renderDoc(text: string, lang: Lang, file: string): string {
   return render(parse(text, lang, file).children);
 }
 
+/** README.md: the text before the first `##` is the intro; each `##` becomes a row on the page. */
+export function renderReadme(text: string, lang: Lang, file: string): { intro: string; sections: { title: string; html: string }[] } {
+  const { intro, sections } = splitAtH2(parse(text, lang, file));
+  return {
+    intro: intro.length ? render(intro) : '',
+    sections: sections.map((sec) => ({ title: sec.title, html: render(sec.children) })),
+  };
+}
+
 const PLATFORM_WORDS: [RegExp, Platform][] = [
   [/ipados|ipad/i, 'ipados'],
   [/ios|iphone/i, 'ios'],

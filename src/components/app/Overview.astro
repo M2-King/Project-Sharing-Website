@@ -1,147 +1,95 @@
 ---
-import PlatformChips from '../PlatformChips.astro';
-import StatusBadge from '../StatusBadge.astro';
 import Icon from '../Icon.astro';
 import type { App } from '../../lib/apps';
-import { formatDate, pick, t, type Lang } from '../../lib/i18n';
+import { t, type Lang } from '../../lib/i18n';
 
 interface Props {
   app: App;
   lang: Lang;
-  html: string;
+  readme: { intro: string; sections: { title: string; html: string }[] } | null;
 }
-const { app, lang, html } = Astro.props;
+const { app, lang, readme } = Astro.props;
 const s = t[lang];
 ---
 <section class="section app-sec" id="overview" aria-labelledby="overview-title">
-  <div class="container ov">
-    <div class="ov-main">
-      <div class="section-head">
-        <div>
-          <p class="label reveal">{s.tabOverview}</p>
-          <h2 class="headline reveal" id="overview-title" style="--i:1">{pick(app.description ?? app.tagline, lang)}</h2>
-        </div>
-      </div>
-      {html ? <div class="prose reveal" set:html={html} /> : <p class="muted">{s.noDocs}</p>}
+  <div class="container">
+    <div class="section-head reveal">
+      <h2 class="h2" id="overview-title">{s.tabOverview}</h2>
+      {
+        app.links.length > 0 && (
+          <ul class="links">
+            {app.links.map((l) => (
+              <li>
+                <a class="go" href={l.url} target="_blank" rel="noopener noreferrer">
+                  {l.label}
+                  <Icon name="arrow-up-right" size={16} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
-    <aside class="ov-aside reveal" style="--i:2" aria-label={s.details}>
-      <div class="card ov-card">
-        <p class="label ov-card-title">{s.details}</p>
-        <dl>
-          <div>
-            <dt>{s.latestVersion}</dt>
-            <dd class="num">{app.latest.version}</dd>
-          </div>
-          <div>
-            <dt>{s.released}</dt>
-            <dd class="num">{formatDate(app.latest.date, lang)}</dd>
-          </div>
-          <div>
-            <dt>{s.statusLabel}</dt>
-            <dd><StatusBadge status={app.status} lang={lang} template={app.template} /></dd>
-          </div>
-          <div class="ov-plat">
-            <dt>{s.platforms}</dt>
-            <dd><PlatformChips platforms={app.platforms} /></dd>
-          </div>
-        </dl>
-        {
-          app.links.length > 0 && (
-            <ul class="ov-links">
-              {app.links.map((l) => (
-                <li>
-                  <a href={l.url} target="_blank" rel="noopener noreferrer">
-                    {l.label}
-                    <Icon name="arrow-up-right" size={16} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </div>
-    </aside>
+    {!readme && <p class="muted">{s.noDocs}</p>}
+    {readme?.intro && <div class="intro reveal" set:html={readme.intro} />}
+    {
+      readme && readme.sections.length > 0 && (
+        <div class="rows">
+          {readme.sections.map((sec) => (
+            <div class="row reveal">
+              <h3 class="h3 row-title">{sec.title}</h3>
+              <div class="prose" set:html={sec.html} />
+            </div>
+          ))}
+        </div>
+      )
+    }
   </div>
 </section>
 
 <style>
-  .ov {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: clamp(40px, 7vw, 112px);
-    align-items: start;
-  }
-  .ov .headline {
-    font-size: clamp(26px, 4vw, 48px);
-    max-width: 22em;
-  }
-  .ov-aside {
-    position: sticky;
-    top: calc(var(--nav-h) + 52px + 24px);
-    margin-top: 8px;
-  }
-  .ov-card {
-    padding: 24px;
-  }
-  .ov-card-title {
-    margin-bottom: 8px;
-  }
-  .ov-card dl {
-    margin: 0;
-  }
-  .ov-card dl > div {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 15px;
-  }
-  .ov-card dl > div.ov-plat {
-    flex-direction: column;
-    align-items: flex-start;
-    border-bottom: 0;
-  }
-  .ov-card dt {
-    color: var(--text-2);
-  }
-  .ov-card dd {
-    margin: 0;
-  }
-  .ov-card dd.num {
-    font-size: 17px;
-  }
-  .ov-links {
+  .links {
     list-style: none;
-    margin: 6px 0 0;
-    padding: 14px 0 0;
-    border-top: 1px solid var(--line);
+    margin: 0;
+    padding: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    gap: 28px;
   }
-  .ov-links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 34px;
-    padding: 0 14px;
-    border-radius: var(--r-pill);
-    box-shadow: inset 0 0 0 1px var(--line-2);
-    font-size: 14px;
-    transition: background-color var(--dur-1) var(--ease);
+  .intro {
+    max-width: 40em;
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+    color: var(--text);
+    margin-bottom: clamp(48px, 6vw, 80px);
   }
-  .ov-links a:hover {
-    background: rgba(255, 255, 255, 0.06);
+  .intro :global(p + p) {
+    margin-top: 0.8em;
   }
-  @media (max-width: 960px) {
-    .ov {
+  .intro :global(code) {
+    font-size: 0.8em;
+  }
+  .rows {
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 20px 48px;
+    padding: 32px 0 36px;
+    border-bottom: 1px solid var(--line);
+  }
+  .row-title {
+    padding-top: 4px;
+  }
+  .row .prose {
+    max-width: 62ch;
+  }
+  @media (max-width: 860px) {
+    .row {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .ov-aside {
-      position: static;
-      margin-top: 0;
+      gap: 14px;
+      padding: 26px 0 30px;
     }
   }
 </style>

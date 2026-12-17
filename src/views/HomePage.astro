@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/home/Hero.astro';
-import Latest from '../components/home/Latest.astro';
 import AppGrid from '../components/home/AppGrid.astro';
+import Latest from '../components/home/Latest.astro';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
@@ -12,6 +12,6 @@ const { lang } = Astro.props;
 ---
 <Base lang={lang} path="/">
   <Hero lang={lang} />
-  <Latest lang={lang} />
   <AppGrid lang={lang} />
+  <Latest lang={lang} />
 </Base>

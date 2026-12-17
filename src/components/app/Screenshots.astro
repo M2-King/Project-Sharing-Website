@@ -21,14 +21,11 @@ const shots = await Promise.all(
 ---
 <section class="section app-sec" id="screenshots" aria-labelledby="shots-title">
   <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="label reveal">{s.screenshotsLabel}</p>
-        <h2 class="headline reveal" id="shots-title" style="--i:1">{s.screenshotsTitle}</h2>
-      </div>
-      <div class="shots-nav reveal" style="--i:2">
-        <button class="btn btn--ghost btn--icon" type="button" data-shots-prev aria-label={s.previous}><Icon name="chevron-left" size={20} /></button>
-        <button class="btn btn--ghost btn--icon" type="button" data-shots-next aria-label={s.next}><Icon name="chevron-right" size={20} /></button>
+    <div class="section-head reveal">
+      <h2 class="h2" id="shots-title">{s.tabScreenshots}</h2>
+      <div class="shots-nav">
+        <button class="btn btn--line btn--icon btn--sm" type="button" data-shots-prev aria-label={s.previous}><Icon name="chevron-left" size={18} /></button>
+        <button class="btn btn--line btn--icon btn--sm" type="button" data-shots-next aria-label={s.next}><Icon name="chevron-right" size={18} /></button>
       </div>
     </div>
   </div>
@@ -56,18 +53,18 @@ const shots = await Promise.all(
     </ul>
   </div>
 
-  <dialog class="lightbox" data-lightbox-dialog aria-label={s.screenshotsLabel}>
+  <dialog class="lightbox" data-lightbox-dialog aria-label={s.tabScreenshots}>
     <div class="lb-top">
       <span class="label lb-count num" data-lb-count></span>
-      <button class="btn btn--ghost btn--icon btn--sm" type="button" data-lb-close aria-label={s.close}><Icon name="close" size={18} /></button>
+      <button class="btn btn--line btn--icon btn--sm" type="button" data-lb-close aria-label={s.close}><Icon name="close" size={18} /></button>
     </div>
     <div class="lb-stage" data-lb-stage>
       <img data-lb-img alt="" />
     </div>
     <div class="lb-bottom">
-      <button class="btn btn--ghost btn--icon" type="button" data-lb-prev aria-label={s.previous}><Icon name="chevron-left" size={20} /></button>
+      <button class="btn btn--line btn--icon" type="button" data-lb-prev aria-label={s.previous}><Icon name="chevron-left" size={20} /></button>
       <p class="label lb-caption" data-lb-caption></p>
-      <button class="btn btn--ghost btn--icon" type="button" data-lb-next aria-label={s.next}><Icon name="chevron-right" size={20} /></button>
+      <button class="btn btn--line btn--icon" type="button" data-lb-next aria-label={s.next}><Icon name="chevron-right" size={20} /></button>
     </div>
   </dialog>
 </section>
@@ -108,9 +105,9 @@ const shots = await Promise.all(
   }
   .shot {
     display: block;
-    height: clamp(300px, 44vw, 520px);
+    height: clamp(320px, 40vw, 540px);
     aspect-ratio: var(--ratio);
-    border-radius: var(--r-lg);
+    border-radius: var(--r-md);
     overflow: hidden;
     position: relative;
     background: var(--surface);

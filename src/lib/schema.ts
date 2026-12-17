@@ -19,7 +19,7 @@ const file = z
     platform: z.enum(PLATFORMS),
     arch: z.string().min(1).optional(),
     label: z.string().min(1),
-    url: z.string().url('must be a full URL, e.g. https://dl.timking.org/<slug>/<version>/<file>'),
+    url: z.url('must be a full URL, e.g. https://dl.timking.org/<slug>/<version>/<file>'),
     kind: z.enum(['download', 'link']).default('download'),
     size: z.number().int().positive().optional(),
     sha256: z
@@ -56,6 +56,8 @@ export const appSchema = z
     name: z.string().min(1),
     tagline: localized,
     description: localized.optional(),
+    /** Short system requirement shown in the spec bar, e.g. "Windows 10 / 11, 64-bit". */
+    requires: localized.optional(),
     icon: z.string().default('icon.png'),
     accent: z
       .string()
@@ -67,7 +69,7 @@ export const appSchema = z
     template: z.boolean().default(false),
     hidden: z.boolean().default(false),
     links: z
-      .array(z.object({ label: z.string().min(1), url: z.string().url() }).strict())
+      .array(z.object({ label: z.string().min(1), url: z.url() }).strict())
       .default([]),
     screenshots: z.array(screenshot).optional(),
     releases: z.array(release).min(1, 'add at least one release'),

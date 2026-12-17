@@ -1,29 +1,45 @@
-# C Guard
+C Guard keeps drive C on your Windows PC from filling up. It cleans safe junk by itself, shows what is using
+space, and moves big folders to another drive without breaking anything: a link stays in the old place, so
+apps still find their files.
 
-C Guard keeps drive C on your Windows PC from filling up. It cleans safe junk by itself, shows you what is
-using space, and moves big folders to another drive without breaking anything: a link stays in place, so
-every app still finds its files.
+## Cleans by itself
 
-## What it does
+Every hour, without asking. Only junk that Windows and apps make again when they need it.
 
-- **Cleans by itself, every hour.** Temp files, broken downloads, old crash dumps, npm and pip caches, stale
-  shader caches. Only junk that Windows and apps make again when they need it.
-- **Shows what is using space.** Big installers, archives, build folders inside projects, AI model folders,
-  screen recordings. You decide what happens to each one.
-- **Moves folders safely.** C Guard copies every file to another fixed drive, checks that everything
-  arrived, then leaves a link behind. Apps open the same path as before. You can move it back at any time.
-- **Frees space from duplicate model files.** Identical model files (checked byte for byte with SHA-256)
-  become hard links to one copy. Every folder still has the file.
-- **Watch from your phone.** Open the Phone & iPad view on the same Wi‑Fi, or from anywhere through the relay.
+- Temp files not touched for 3 days
+- Broken downloads (`.partial`, `.crdownload`, `.part` …) over 50 MB and older than 3 days
+- npm and pip caches once they pass 300 MB
+- Crash dumps older than 1 day, Windows error reports older than 7 days
+- Shader caches of game versions you no longer run
 
-## What it never touches
+## Asks before deleting
 
-Windows, Program Files and ProgramData (apart from the safe junk above), your main folders as a whole
-(Documents, Desktop, Downloads…), anything that is already a link, your code (only temp and build folders
-inside projects), OneDrive and iCloud, SSH keys, Docker, and Hyper-V virtual machines.
+Listed under **Needs your OK**. Nothing goes until you click.
 
-## Requirements
+- Installers, archives and disk images of 500 MB or more, untouched for 7 days
+- Temp and build folders inside projects (`node_modules`, `.next`, `target` …) of 500 MB or more
+- The Recycle Bin, once it passes 1 GB
 
-- Windows 10 or Windows 11, 64-bit
-- Administrator rights to install
-- Microsoft Edge WebView2 (Setup installs it if it is missing)
+## Moves instead of deleting
+
+For things an app still uses: AI model folders, big folders in AppData, screen recordings. C Guard copies
+every file to another fixed drive, checks that each one arrived, then leaves a link in the old place.
+**Move back** undoes it at any time.
+
+## Duplicate model files
+
+Model files saved twice (`.safetensors`, `.gguf` …) are compared byte for byte with SHA-256. The extra
+copies become hard links to the first one: every folder still has the file, and the space comes back.
+
+## Never touches
+
+- Windows, Program Files and ProgramData
+- Your main folders as a whole: Documents, Desktop, Downloads, AppData
+- Anything that is already a link
+- Your code. Only temp and build folders inside projects
+- OneDrive, iCloud, `.ssh`, Docker and Hyper-V virtual machines
+
+## On your phone
+
+The **Phone & iPad** page shows drive C on a phone on the same Wi‑Fi, or from anywhere through the relay.
+The phone only looks. Changes happen on the PC.
