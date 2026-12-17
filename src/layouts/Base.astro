@@ -33,6 +33,10 @@ const altPath = path !== null ? localePath(altLang, path) : null;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline define:vars={{ cur: lang, alt: altPath }}>
       document.documentElement.className = 'js';
+      // Came here through a cross-document view transition: skip intros on shared elements.
+      addEventListener('pagereveal', function (e) {
+        if (e.viewTransition) document.documentElement.classList.add('vt-in');
+      });
       try {
         var saved = localStorage.getItem('lang');
         var langs = navigator.languages || [navigator.language || ''];

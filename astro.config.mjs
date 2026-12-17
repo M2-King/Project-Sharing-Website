@@ -31,5 +31,10 @@ export default defineConfig({
       filter: (page) => !page.includes('/404'),
     }),
   ],
-  vite: { plugins: [watchContent] },
+  vite: {
+    plugins: [watchContent],
+    // Lightning CSS understands scroll-driven animations; the default minifier folds
+    // animation-timeline into the animation shorthand, which browsers then reject.
+    build: { cssMinify: 'lightningcss' },
+  },
 });

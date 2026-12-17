@@ -21,29 +21,35 @@ const sizeText = sizes.length ? (min === max ? formatSize(min) : `${formatSize(m
 const platformList = app.platforms.map((p) => PLATFORM_LABEL[p]);
 const listText = new Intl.ListFormat(lang === 'zh' ? 'zh-CN' : 'en', { type: 'disjunction' }).format(platformList);
 const shot = app.screenshotList.find((x) => x.image.width > x.image.height) ?? app.screenshotList[0];
+const nameChars = [...app.name];
 ---
-<section class="ahero" style={app.accent ? `--app-accent:${app.accent}` : undefined}>
+<section class="ahero" style={app.accent ? `--app-accent:${app.accent}` : undefined} data-intro>
   <div class="container">
-    <a class="back label" href={`${localePath(lang, '/')}#apps`}>
+    <a class="back label reveal" style="--at:0" href={`${localePath(lang, '/')}#apps`}>
       <Icon name="arrow-left" size={15} />
       {s.allApps}
     </a>
 
-    {app.template && <p class="template-note"><span class="tag">{s.template}</span>{s.templateNote}</p>}
+    {app.template && <p class="template-note reveal" style="--at:60"><span class="tag">{s.template}</span>{s.templateNote}</p>}
 
     <div class="ahero-grid">
       <div class="ahero-text">
-        <AppIcon app={app} size={76} transition eager class="ahero-icon" />
+        <span class="rv-pop ahero-icon-wrap" style="--at:60" data-vt>
+          <AppIcon app={app} size={76} transition eager class="ahero-icon" />
+        </span>
         <p class="label ahero-kicker">
-          {platformList.join(' · ')}
-          {app.status !== 'stable' && <span class="tag">{s.status[app.status]}</span>}
+          <span data-scramble style="--at:180">{platformList.join(' · ')}</span>
+          {app.status !== 'stable' && <span class="tag reveal" style="--at:300">{s.status[app.status]}</span>}
         </p>
-        <h1 class="h1 ahero-name" style={`view-transition-name:name-${app.slug}`}>{app.name}</h1>
-        <p class="lede ahero-tag">{pick(app.tagline, lang)}</p>
+        <h1 class="h1 ahero-name" style={`view-transition-name:name-${app.slug}`} aria-label={app.name} data-vt>
+          <span class="chars" aria-hidden="true">{nameChars.map((ch, i) => <span class="ch" style={`--d:${i}`}>{ch}</span>)}</span>
+        </h1>
+        <p class="lede ahero-tag reveal" style="--at:420">{pick(app.tagline, lang)}</p>
 
         <div class="dl" id="download" data-download={JSON.stringify(downloadData(app, lang))} data-app={app.name} data-platforms={listText}>
-          <div class="dl-row">
+          <div class="dl-row reveal" style="--at:520">
             <a
+              data-magnetic
               class:list={['btn btn--solid dl-main', { 'is-link': primary.kind === 'link' }]}
               href={primary.url}
               data-dl-main
@@ -55,15 +61,15 @@ const shot = app.screenshotList.find((x) => x.image.width > x.image.height) ?? a
             </a>
             {
               rel.files.length > 1 && (
-                <button class="btn btn--line dl-more" type="button" popovertarget="dl-menu">
+                <button class="btn btn--line dl-more" type="button" popovertarget="dl-menu" data-magnetic>
                   {s.otherPlatforms}
                   <Icon name="chevron-down" size={16} />
                 </button>
               )
             }
           </div>
-          <p class="dl-file" data-dl-sub>{fileSub(primary)}</p>
-          <div class="dl-aux">
+          <p class="dl-file reveal" style="--at:600" data-dl-sub>{fileSub(primary)}</p>
+          <div class="dl-aux rv-line line-top" style="--at:640">
             <button class="label aux" type="button" data-open-qr>
               <Icon name="qr" size={15} />
               {s.qr}
@@ -97,40 +103,50 @@ const shot = app.screenshotList.find((x) => x.image.width > x.image.height) ?? a
       </div>
 
       <div class="ahero-media" aria-hidden="true">
-        {
-          shot ? (
-            <div class="frame">
-              <Image src={shot.image} alt="" width={980} densities={[1, 2]} format="webp" loading="eager" />
-            </div>
-          ) : (
-            <div class="plate">
-              <AppIcon app={app} size={200} />
-            </div>
-          )
-        }
+        <div class="swing rv-swing" style="--at:200" data-vt>
+          {
+            shot ? (
+              <div class="frame" style={`view-transition-name:shot-${app.slug}`} data-tilt="5">
+                <span class="glare" />
+                <Image src={shot.image} alt="" width={980} densities={[1, 2]} format="webp" loading="eager" />
+              </div>
+            ) : (
+              <div class="plate" style={`view-transition-name:shot-${app.slug}`} data-tilt="5">
+                <span class="glare" />
+                <AppIcon app={app} size={200} />
+              </div>
+            )
+          }
+        </div>
       </div>
     </div>
 
-    <dl class="specs">
+    <dl class="specs rv-line line-top" style="--at:700">
       <div>
-        <dt class="label">{s.version}</dt>
-        <dd class="num">{rel.version}</dd>
+        <dt class="label reveal" style="--at:760">{s.version}</dt>
+        <dd class="num" data-scramble style="--at:800">{rel.version}</dd>
       </div>
       <div>
-        <dt class="label">{s.released}</dt>
-        <dd class="num">{formatDate(rel.date, lang)}</dd>
+        <dt class="label reveal" style="--at:820">{s.released}</dt>
+        <dd class="num" data-scramble style="--at:860">{formatDate(rel.date, lang)}</dd>
       </div>
       <div>
-        <dt class="label">{s.size}</dt>
-        <dd class="num">{sizeText}</dd>
+        <dt class="label reveal" style="--at:880">{s.size}</dt>
+        <dd class="num" data-scramble style="--at:920">{sizeText}</dd>
       </div>
       <div>
-        <dt class="label">{app.requires ? s.requires : s.platforms}</dt>
-        <dd class="num">{app.requires ? pick(app.requires, lang) : platformList.join(' · ')}</dd>
+        <dt class="label reveal" style="--at:940">{app.requires ? s.requires : s.platforms}</dt>
+        <dd class="num" data-scramble style="--at:980">{app.requires ? pick(app.requires, lang) : platformList.join(' · ')}</dd>
       </div>
     </dl>
   </div>
 </section>
+
+<script>
+  import { playIntro } from '../../scripts/motion';
+  const hero = document.querySelector<HTMLElement>('.ahero[data-intro]');
+  if (hero) Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(() => playIntro(hero));
+</script>
 
 <style>
   .ahero {
@@ -224,8 +240,21 @@ const shot = app.screenshotList.find((x) => x.image.width > x.image.height) ?? a
     gap: 6px 26px;
     margin-top: 26px;
     padding-top: 18px;
-    border-top: 1px solid var(--line);
     max-width: 440px;
+  }
+  .ahero-icon-wrap {
+    display: block;
+    width: fit-content;
+  }
+  .ahero {
+    --at0: 160ms;
+  }
+  .ahero-media {
+    perspective: 1600px;
+  }
+  .frame,
+  .plate {
+    position: relative;
   }
   .aux {
     display: inline-flex;
@@ -335,7 +364,9 @@ const shot = app.screenshotList.find((x) => x.image.width > x.image.height) ?? a
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
       .ahero-media {
-        animation: media-par linear both;
+        animation-name: media-par;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
         animation-range: 0 90vh;
       }
@@ -352,7 +383,6 @@ const shot = app.screenshotList.find((x) => x.image.width > x.image.height) ?? a
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.7fr);
     margin-top: clamp(56px, 7vw, 96px);
-    border-top: 1px solid var(--line-2);
   }
   .specs > div {
     padding: 20px 20px 4px 0;

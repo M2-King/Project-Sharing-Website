@@ -232,6 +232,7 @@ button {
   padding-top: var(--section-gap);
 }
 .section-head {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -239,7 +240,6 @@ button {
   gap: 20px 40px;
   padding-bottom: 22px;
   margin-bottom: clamp(28px, 4vw, 48px);
-  border-bottom: 1px solid var(--line);
 }
 .section-head .h2 sup {
   font-size: 0.32em;
@@ -283,6 +283,16 @@ button {
 }
 .btn svg {
   flex: none;
+  transition: transform var(--dur-2) var(--ease-out-back, ease);
+}
+@media (hover: hover) {
+  .btn:hover .ic-dl {
+    transform: translateY(2px);
+  }
+  .btn:hover .ic-open,
+  .btn:hover .ic-go {
+    transform: translate(2px, -2px);
+  }
 }
 .btn--line {
   color: var(--text);
@@ -437,16 +447,209 @@ button {
   }
 }
 
-/* ───────────────────────── Reveal on scroll ───────────────────────── */
+/* ───────────────────────── Motion ─────────────────────────
+   All movement is transform/opacity. Every class below only hides things when JS runs
+   (html.js), so the page is complete without it. */
+:root {
+  --ease-out-back: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+/* Fade up */
 html.js .reveal {
   opacity: 0;
-  transform: translateY(32px);
+  transform: translateY(40px);
   transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease);
-  transition-delay: calc(var(--i, 0) * 80ms);
+  transition-delay: calc(var(--i, 0) * 90ms);
 }
 html.js .reveal.is-in {
   opacity: 1;
   transform: none;
+}
+/* Masked line: text rises out of a slot (headings) */
+.rv-mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+.rv-mask > .mk {
+  display: inline-block;
+}
+html.js .rv-mask > .mk {
+  transform: translateY(115%) rotate(5deg);
+  transform-origin: 0 100%;
+  transition: transform var(--dur-3) var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+html.js .rv-mask.is-in > .mk {
+  transform: none;
+}
+/* Hairline that draws itself from the left */
+.rv-line {
+  position: relative;
+}
+.rv-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line-2);
+  transform-origin: left;
+  pointer-events: none;
+}
+.rv-line.line-top::after {
+  top: 0;
+  bottom: auto;
+}
+html.js .rv-line::after {
+  transform: scaleX(0);
+  transition: transform var(--dur-3) var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+html.js .rv-line.is-in::after {
+  transform: none;
+}
+/* Image that settles into its frame */
+.rv-media {
+  overflow: hidden;
+}
+html.js .rv-media .rv-img {
+  transform: scale(1.16);
+  opacity: 0;
+  transition: transform var(--dur-3) var(--ease), opacity 500ms var(--ease);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+html.js .rv-media.is-in .rv-img {
+  transform: none;
+  opacity: 1;
+}
+/* Rows arriving one after another */
+html.js .rv-rows > * {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+  transition-delay: calc(var(--n, 0) * 70ms + 100ms);
+}
+html.js .rv-rows.is-in > * {
+  opacity: 1;
+  transform: none;
+}
+/* Small things that pop in (icons) */
+html.js .rv-pop {
+  opacity: 0;
+  transform: scale(0.82) translateY(12px);
+  transition: opacity 500ms var(--ease), transform var(--dur-3) var(--ease-out-back);
+}
+html.js .rv-pop.is-in {
+  opacity: 1;
+  transform: none;
+}
+/* Media that swings in from the side in 3D */
+html.js .rv-swing {
+  opacity: 0;
+  transform: perspective(1600px) translateX(70px) rotateY(-16deg) scale(0.94);
+  transition: opacity 600ms var(--ease), transform var(--dur-3) var(--ease);
+}
+html.js .rv-swing.is-in {
+  opacity: 1;
+  transform: none;
+}
+/* Letters that rise out of a slot, started by an intro sequence */
+.chars {
+  display: inline-flex;
+  overflow: hidden;
+  padding-top: 0.08em;
+  margin-top: -0.08em;
+  padding-bottom: 0.04em;
+  margin-bottom: -0.04em;
+}
+.ch {
+  display: inline-block;
+  white-space: pre;
+}
+html.js [data-intro]:not(.intro-go) .ch {
+  transform: translateY(110%);
+}
+html.js .intro-go .ch {
+  animation: ch-rise var(--dur-3) var(--ease) both;
+  animation-delay: calc(var(--at0, 100ms) + var(--d) * 50ms);
+}
+@keyframes ch-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+/* Arriving through a page transition: shared elements are already in place. */
+html.vt-in [data-vt],
+html.vt-in [data-vt] .ch {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+/* Search results come in one after another */
+.search-results.is-fresh > li {
+  animation: sr-in 420ms var(--ease) both;
+  animation-delay: calc(var(--n, 0) * 35ms);
+}
+@keyframes sr-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* Text decode for labels and numbers */
+[data-scramble] {
+  position: relative;
+}
+html.js [data-scramble]:not(.is-in) {
+  opacity: 0;
+}
+[data-scramble] {
+  transition: opacity 200ms var(--ease);
+}
+.scr-ghost {
+  visibility: hidden;
+}
+.scr-live {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+/* Pointer tilt (set by JS through --ax/--ay/--ang; the parent gives perspective) */
+[data-tilt] {
+  rotate: var(--ax, 0) var(--ay, 1) 0 var(--ang, 0deg);
+}
+.glare {
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.09), transparent 70%);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease);
+  pointer-events: none;
+  z-index: 4;
+}
+.is-tilting .glare {
+  opacity: 1;
+}
+/* Sliding indicator under tabs and links */
+.has-ind {
+  position: relative;
+}
+.ind {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100px;
+  height: 2px;
+  background: var(--text);
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 520ms var(--ease), opacity 200ms var(--ease);
+  pointer-events: none;
 }
 
 /* ───────────────────────── Prose (README etc.) ───────────────────────── */
@@ -637,44 +840,68 @@ html.js .reveal.is-in {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  html.js .reveal {
+  html.js :is(.reveal, .rv-rows > *, [data-scramble]) {
     opacity: 1;
     transform: none;
   }
+  html.js .rv-mask > .mk,
+  html.js .rv-media .rv-img,
+  html.js :is(.rv-pop, .rv-swing),
+  html.js [data-intro] .ch {
+    transform: none;
+    opacity: 1;
+  }
+  html.js .rv-line::after {
+    transform: none;
+  }
+  [data-tilt] {
+    rotate: none;
+  }
 }
 
-/* ───────────────────────── Page transitions ───────────────────────── */
+/* ───────────────────────── Page transitions ─────────────────────────
+   Between pages (cross-document view transitions): the page eases out and the new one rises in,
+   while the app icon, name and screenshot fly to their new place. */
 @view-transition {
   navigation: auto;
+  types: page;
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 420ms;
-  animation-timing-function: var(--ease);
+html:active-view-transition-type(page)::view-transition-old(root) {
+  animation: vt-out 380ms var(--ease) both;
 }
-::view-transition-old(root) {
-  animation-name: vt-out;
-}
-::view-transition-new(root) {
-  animation-name: vt-in;
+html:active-view-transition-type(page)::view-transition-new(root) {
+  animation: vt-in 560ms var(--ease) 80ms both;
 }
 ::view-transition-group(*) {
-  animation-duration: 560ms;
+  animation-duration: 640ms;
   animation-timing-function: var(--ease);
 }
 ::view-transition-group(site-nav) {
   animation: none;
 }
+::view-transition-old(site-nav),
+::view-transition-new(site-nav) {
+  animation: none;
+}
 @keyframes vt-out {
   to {
     opacity: 0;
+    transform: scale(0.985);
   }
 }
 @keyframes vt-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(24px);
   }
+}
+/* Inside the page (lightbox): only the screenshot moves, the rest crossfades quickly. */
+html:active-view-transition-type(lightbox)::view-transition-old(root),
+html:active-view-transition-type(lightbox)::view-transition-new(root) {
+  animation-duration: 320ms;
+}
+html:active-view-transition-type(lightbox)::view-transition-group(lb-shot) {
+  animation-duration: 560ms;
 }
 @media (prefers-reduced-motion: reduce) {
   @view-transition {

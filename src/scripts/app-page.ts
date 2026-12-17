@@ -1,3 +1,5 @@
+import { createIndicator, reduceMotion } from './motion';
+
 // App page behaviour: pick the right download, tabs, scroll-spy, screenshots lightbox, QR.
 
 type Plat = 'windows' | 'macos' | 'ios' | 'ipados' | 'android' | 'web' | 'linux';
@@ -129,14 +131,22 @@ function initTabs() {
   if (!root) return;
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+  const bar = root.querySelector<HTMLElement>('[role="tablist"]');
+  const moveInd = bar ? createIndicator(bar) : null;
+  let current = -1;
   const select = (i: number, focus = false) => {
     tabs.forEach((t, k) => {
       t.setAttribute('aria-selected', String(k === i));
       t.tabIndex = k === i ? 0 : -1;
     });
+    // The new panel slides in from the side of the tab you came from.
+    root.style.setProperty('--dir', current < 0 ? '0' : i > current ? '1' : '-1');
     panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
+    moveInd?.(tabs[i]);
+    current = i;
     if (focus) tabs[i].focus();
   };
+  addEventListener('resize', () => current >= 0 && moveInd?.(tabs[current]));
   const os = detectOS();
   const order: (string | null)[] = os === 'ipados' ? ['ipados', 'ios'] : [os];
   let start = 0;
@@ -157,27 +167,37 @@ function initTabs() {
   });
 }
 
-/* Highlight the section in view in the local nav. */
+/* Highlight the section being read in the local nav: the last one whose top has passed a line
+   35% down the screen. */
 function initSpy() {
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
-  if (!links.length || !('IntersectionObserver' in window)) return;
-  const byId = new Map(links.map((a) => [a.dataset.spy!, a]));
-  const visible = new Set<string>();
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
-      const current = links.map((a) => a.dataset.spy!).find((id) => visible.has(id));
-      links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.spy === current)));
-      const active = current && byId.get(current);
-      const bar = links[0].closest('ul');
-      if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: active ? active.offsetLeft - 16 : 0, behavior: 'smooth' });
-    },
-    { rootMargin: '-120px 0px -55% 0px' },
-  );
-  byId.forEach((_, id) => {
-    const el = document.getElementById(id);
-    if (el) io.observe(el);
+  if (!links.length) return;
+  const list = links[0].closest('ul')!;
+  const moveInd = createIndicator(list);
+  const sections = links.map((a) => document.getElementById(a.dataset.spy!)).filter(Boolean) as HTMLElement[];
+  let current: string | null = null;
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const line = innerHeight * 0.35;
+    let id: string | null = null;
+    for (const sec of sections) if (sec.getBoundingClientRect().top <= line) id = sec.id;
+    if (id === current) return;
+    current = id;
+    links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.spy === id)));
+    const active = id ? links.find((a) => a.dataset.spy === id) ?? null : null;
+    moveInd(active);
+    if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: active ? active.offsetLeft - 16 : 0, behavior: 'smooth' });
+  };
+  const queue = () => {
+    if (!raf) raf = requestAnimationFrame(update);
+  };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', () => {
+    current = null;
+    queue();
   });
+  update();
 }
 
 /* Screenshots: arrow buttons and lightbox. */
@@ -211,13 +231,46 @@ function initShots() {
       setTimeout(swap, 180);
     } else swap();
   };
-  items.forEach((it, i) =>
-    it.addEventListener('click', () => {
-      show(i, false);
+  // Open and close with a shared-element view transition: the thumbnail grows into the
+  // lightbox and shrinks back into its place.
+  const canVT = !reduceMotion && 'startViewTransition' in document;
+  const vt = (update: () => void) =>
+    canVT ? (document as any).startViewTransition({ update, types: ['lightbox'] }) : (update(), null);
+  const thumbOf = (i: number) => items[i].querySelector<HTMLImageElement>('img');
+  const open = async (i: number) => {
+    show(i, false);
+    try {
+      await img.decode();
+    } catch {}
+    const thumb = thumbOf(index);
+    if (thumb) thumb.style.viewTransitionName = 'lb-shot';
+    const t = vt(() => {
+      if (thumb) thumb.style.viewTransitionName = '';
+      img.style.viewTransitionName = 'lb-shot';
       dialog.showModal();
-    }),
-  );
-  dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close());
+    });
+    t?.finished.finally(() => (img.style.viewTransitionName = ''));
+    if (!t) img.style.viewTransitionName = '';
+  };
+  const close = () => {
+    if (!dialog.open) return;
+    const thumb = thumbOf(index);
+    thumb?.closest('li')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    img.style.viewTransitionName = 'lb-shot';
+    const t = vt(() => {
+      img.style.viewTransitionName = '';
+      dialog.close();
+      if (thumb) thumb.style.viewTransitionName = 'lb-shot';
+    });
+    const done = () => thumb && (thumb.style.viewTransitionName = '');
+    t ? t.finished.finally(done) : done();
+  };
+  items.forEach((it, i) => it.addEventListener('click', () => open(i)));
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    close();
+  });
+  dialog.querySelector('[data-lb-close]')!.addEventListener('click', close);
   dialog.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(index - 1));
   dialog.querySelector('[data-lb-next]')!.addEventListener('click', () => show(index + 1));
   dialog.addEventListener('keydown', (e) => {
@@ -225,7 +278,7 @@ function initShots() {
     if (e.key === 'ArrowRight') show(index + 1);
   });
   const stage = dialog.querySelector<HTMLElement>('[data-lb-stage]')!;
-  stage.addEventListener('click', (e) => e.target === stage && dialog.close());
+  stage.addEventListener('click', (e) => e.target === stage && close());
   let x0: number | null = null;
   stage.addEventListener('pointerdown', (e) => (x0 = e.clientX));
   stage.addEventListener('pointerup', (e) => {

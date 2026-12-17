@@ -1,6 +1,6 @@
 ---
-// Hero background: a slow star field.
-// Only transform/opacity are animated, so it runs on the compositor.
+// Hero background: three depths of stars that drift, move apart as you scroll, shift with the
+// pointer, and the odd shooting star. Transform/opacity only; paused when the hero is off screen.
 function rng(seed: number) {
   return () => {
     seed |= 0;
@@ -20,21 +20,84 @@ function stars(seed: number, count: number, maxR: number) {
     return `<circle cx="${x}" cy="${y}" r="${size}" fill-opacity="${o}"/>`;
   }).join('');
 }
-const far = stars(7, 220, 0.9);
-const near = stars(23, 70, 1.4);
-const bright = stars(51, 14, 1.9);
+const layers = [
+  { cls: 'd1', depth: 6, svg: stars(7, 230, 0.8), fill: '#fff' },
+  { cls: 'd2', depth: 14, svg: stars(23, 80, 1.3), fill: '#fff' },
+  { cls: 'd3', depth: 26, svg: stars(51, 18, 1.9), fill: '#eef3ff' },
+];
 ---
-<div class="sky" aria-hidden="true">
-  <div class="layer layer-far">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="#fff" set:html={far} />
-  </div>
-  <div class="layer layer-near">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="#fff" set:html={near} />
-  </div>
-  <div class="layer layer-bright">
-    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="#eef3ff" set:html={bright} />
-  </div>
+<div class="sky" aria-hidden="true" data-sky>
+  {
+    layers.map((l, i) => (
+      <div class={`depth ${l.cls}`}>
+        <div class="pt" data-depth={l.depth} style={`--k:${i}`}>
+          <svg class="drift" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill={l.fill} set:html={l.svg} />
+        </div>
+      </div>
+    ))
+  }
+  <div class="meteors" data-meteors></div>
 </div>
+
+<script>
+  import { reduceMotion } from '../../scripts/motion';
+
+  const sky = document.querySelector<HTMLElement>('[data-sky]');
+  if (sky && !reduceMotion) {
+    const layers = [...sky.querySelectorAll<HTMLElement>('[data-depth]')];
+    const meteors = sky.querySelector<HTMLElement>('[data-meteors]')!;
+    let visible = true;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(sky);
+
+    // Pointer parallax (mouse/trackpad only)
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+      const loop = () => {
+        x += (tx - x) * 0.06;
+        y += (ty - y) * 0.06;
+        for (const l of layers) {
+          const d = Number(l.dataset.depth);
+          l.style.translate = `${(-x * d).toFixed(2)}px ${(-y * d).toFixed(2)}px`;
+        }
+        raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(loop) : 0;
+      };
+      addEventListener(
+        'pointermove',
+        (e) => {
+          if (!visible) return;
+          tx = e.clientX / innerWidth - 0.5;
+          ty = e.clientY / innerHeight - 0.5;
+          if (!raf) raf = requestAnimationFrame(loop);
+        },
+        { passive: true },
+      );
+    }
+
+    // Shooting stars every few seconds, only while the hero is on screen and the tab is visible.
+    const shoot = () => {
+      if (visible && !document.hidden) {
+        const m = document.createElement('span');
+        m.className = 'meteor';
+        const angle = 18 + Math.random() * 22;
+        const len = 260 + Math.random() * 260;
+        m.style.left = `${8 + Math.random() * 70}%`;
+        m.style.top = `${4 + Math.random() * 38}%`;
+        meteors.append(m);
+        const a = m.animate(
+          [
+            { transform: `rotate(${angle}deg) translateX(0) scaleX(0.2)`, opacity: 0 },
+            { opacity: 1, offset: 0.25 },
+            { transform: `rotate(${angle}deg) translateX(${len}px) scaleX(1)`, opacity: 0 },
+          ],
+          { duration: 700, easing: 'cubic-bezier(0.3, 0.6, 0.3, 1)' },
+        );
+        a.onfinish = () => m.remove();
+      }
+      setTimeout(shoot, 4200 + Math.random() * 6500);
+    };
+    setTimeout(shoot, 1800);
+  }
+</script>
 
 <style>
   .sky {
@@ -44,23 +107,27 @@ const bright = stars(51, 14, 1.9);
     pointer-events: none;
     contain: strict;
   }
-  .layer {
+  .depth,
+  .pt {
     position: absolute;
-    inset: -6% -6% 0 -6%;
+    inset: -8% -8% -8% -8%;
   }
-  .layer svg {
+  .pt {
+    inset: 0;
+  }
+  .drift {
     width: 100%;
     height: 100%;
   }
-  .layer-far {
-    opacity: 0.55;
-    animation: drift 220s linear infinite alternate;
+  .d1 .drift {
+    opacity: 0.5;
+    animation: drift 240s linear infinite alternate;
   }
-  .layer-near {
-    animation: drift 140s linear infinite alternate-reverse, twinkle 6s ease-in-out infinite alternate;
+  .d2 .drift {
+    animation: drift 160s linear infinite alternate-reverse, twinkle 6s ease-in-out infinite alternate;
   }
-  .layer-bright {
-    animation: twinkle 8s ease-in-out -4s infinite alternate;
+  .d3 .drift {
+    animation: drift 120s linear infinite alternate, twinkle 8s ease-in-out -4s infinite alternate;
   }
   @keyframes drift {
     to {
@@ -75,23 +142,59 @@ const bright = stars(51, 14, 1.9);
       opacity: 1;
     }
   }
+  /* Stars fade in, nearest last */
+  :global(html.js) .pt {
+    opacity: 0;
+    transition: opacity 700ms var(--ease);
+    transition-delay: calc(var(--k) * 140ms);
+  }
+  :global(html.js .intro-go) .pt {
+    opacity: 1;
+  }
+  .meteors {
+    position: absolute;
+    inset: 0;
+  }
+  .meteors :global(.meteor) {
+    position: absolute;
+    width: 140px;
+    height: 1px;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, transparent, rgba(232, 240, 255, 0.9));
+    opacity: 0;
+  }
+  /* Scrolling: near stars move faster than far ones */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      .sky {
-        animation: sky-par linear both;
+      .depth {
+        animation-name: sky-par;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root);
         animation-range: 0 100vh;
       }
+      .d1 {
+        --to: 10vh;
+      }
+      .d2 {
+        --to: 24vh;
+      }
+      .d3 {
+        --to: 42vh;
+      }
       @keyframes sky-par {
         to {
-          transform: translate3d(0, 22vh, 0);
+          transform: translate3d(0, var(--to), 0);
         }
       }
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .layer {
+    .drift {
       animation: none !important;
+    }
+    :global(html.js) .pt {
+      opacity: 1;
     }
   }
 </style>

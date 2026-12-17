@@ -1,27 +1,6 @@
 // Site-wide behaviour. Small on purpose: the pages work without it.
 
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* Reveal on scroll */
-function initReveal() {
-  const items = document.querySelectorAll<HTMLElement>('.reveal:not(.is-in)');
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    items.forEach((el) => el.classList.add('is-in'));
-    return;
-  }
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) {
-          e.target.classList.add('is-in');
-          io.unobserve(e.target);
-        }
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-  );
-  items.forEach((el) => io.observe(el));
-}
+import { initMotion } from './motion';
 
 /* Copy buttons: [data-copy="text"] and code blocks */
 async function copyText(text: string) {
@@ -112,7 +91,7 @@ function initSearch() {
     list!.innerHTML = results.length
       ? results
           .map(
-            (a, i) => `<li role="option" id="sr-${i}" aria-selected="${i === active}">
+            (a, i) => `<li role="option" id="sr-${i}" aria-selected="${i === active}" style="--n:${i}">
               <a href="${data.base}/${a.slug}" tabindex="-1">
                 <img src="${a.icon}" alt="" width="40" height="40">
                 <span class="sr-text"><span class="sr-name">${esc(a.name)}</span><br><span class="sr-tag">${esc(a.tagline)}</span></span>
@@ -131,6 +110,9 @@ function initSearch() {
     render();
     dialog!.showModal();
     input!.focus();
+    list!.classList.remove('is-fresh');
+    void list!.offsetWidth;
+    list!.classList.add('is-fresh');
   }
   function move(d: number) {
     if (!results.length) return;
@@ -182,5 +164,5 @@ function initSearch() {
   });
 }
 
-initReveal();
+initMotion();
 initSearch();

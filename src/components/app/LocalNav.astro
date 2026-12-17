@@ -114,6 +114,12 @@ const primary = defaultFile(app);
   .lnav-links a[aria-current='true']::after {
     transform: scaleX(1);
   }
+  .lnav-links:global(.has-ind) a::after {
+    display: none;
+  }
+  .lnav-links :global(.ind) {
+    bottom: 0;
+  }
   .lnav-dl {
     flex: none;
   }

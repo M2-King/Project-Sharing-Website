@@ -1,4 +1,5 @@
 ---
+import Title from '../Title.astro';
 import type { InstallSection } from '../../lib/markdown';
 import { PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
 
@@ -13,8 +14,8 @@ const tabs = sections.length > 1;
 ---
 <section class="section app-sec" id="install" aria-labelledby="install-title">
   <div class="container">
-    <div class="section-head reveal">
-      <h2 class="h2" id="install-title">{s.tabInstall}</h2>
+    <div class="section-head rv-line">
+      <Title id="install-title">{s.tabInstall}</Title>
     </div>
     {intro && <div class="prose inst-intro reveal" set:html={intro} />}
 
@@ -110,6 +111,9 @@ const tabs = sections.length > 1;
   .seg-btn[aria-selected='true']::after {
     transform: scaleX(1);
   }
+  .seg:global(.has-ind) .seg-btn::after {
+    display: none;
+  }
   .inst-panel + .inst-panel {
     margin-top: 56px;
   }
@@ -124,7 +128,7 @@ const tabs = sections.length > 1;
     display: none;
   }
   :global(html.js) [data-install-tabs] .inst-panel.is-active {
-    animation: panel-in var(--dur-2) var(--ease);
+    animation: panel-in 560ms var(--ease);
   }
   :global(html.js) [data-install-tabs] .inst-title {
     display: none;
@@ -132,7 +136,7 @@ const tabs = sections.length > 1;
   @keyframes panel-in {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateX(calc(var(--dir, 0) * 40px)) translateY(calc((1 - var(--dir, 0) * var(--dir, 0)) * 10px));
     }
   }
   .inst :global(.prose) {

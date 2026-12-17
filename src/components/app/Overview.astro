@@ -1,4 +1,5 @@
 ---
+import Title from '../Title.astro';
 import Icon from '../Icon.astro';
 import type { App } from '../../lib/apps';
 import { t, type Lang } from '../../lib/i18n';
@@ -13,8 +14,8 @@ const s = t[lang];
 ---
 <section class="section app-sec" id="overview" aria-labelledby="overview-title">
   <div class="container">
-    <div class="section-head reveal">
-      <h2 class="h2" id="overview-title">{s.tabOverview}</h2>
+    <div class="section-head rv-line">
+      <Title id="overview-title">{s.tabOverview}</Title>
       {
         app.links.length > 0 && (
           <ul class="links">
@@ -36,9 +37,9 @@ const s = t[lang];
       readme && readme.sections.length > 0 && (
         <div class="rows">
           {readme.sections.map((sec) => (
-            <div class="row reveal">
-              <h3 class="h3 row-title">{sec.title}</h3>
-              <div class="prose" set:html={sec.html} />
+            <div class="row rv-line">
+              <Title as="h3" class="row-title">{sec.title}</Title>
+              <div class="prose reveal" style="--i:1" set:html={sec.html} />
             </div>
           ))}
         </div>
@@ -69,15 +70,17 @@ const s = t[lang];
   .intro :global(code) {
     font-size: 0.8em;
   }
-  .rows {
-    border-top: 1px solid var(--line);
-  }
   .row {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: 20px 48px;
     padding: 32px 0 36px;
-    border-bottom: 1px solid var(--line);
+  }
+  .row::after {
+    background: var(--line);
+  }
+  .row :global(.row-title) {
+    align-self: start;
   }
   .row-title {
     padding-top: 4px;

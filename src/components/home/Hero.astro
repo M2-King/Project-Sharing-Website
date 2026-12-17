@@ -12,24 +12,28 @@ const s = t[lang];
 const newest = latestReleases(1)[0];
 const letters = (word: string, offset: number) => [...word].map((ch, i) => ({ ch, i: i + offset }));
 ---
-<section class="hero">
+<section class="hero" data-intro>
   <Sky />
   <div class="container hero-in">
-    <p class="label label--w hero-kicker">{s.heroKicker}</p>
-    <h1 class="mark" aria-label="Tim King">
-      <span class="mark-word" aria-hidden="true">{letters('TIM', 0).map((l) => <span class="ch" style={`--d:${l.i}`}>{l.ch}</span>)}</span>
-      <span class="mark-word" aria-hidden="true">{letters('KING', 3).map((l) => <span class="ch" style={`--d:${l.i}`}>{l.ch}</span>)}</span>
-    </h1>
-    <div class="block">
-      <p class="intro">{s.heroIntro}</p>
+    <div class="hero-exit">
+      <p class="label label--w hero-kicker" data-scramble style="--at:250">{s.heroKicker}</p>
+      <h1 class="mark" aria-label="Tim King">
+        <span class="chars" aria-hidden="true">{letters('TIM', 0).map((l) => <span class="ch" style={`--d:${l.i}`}>{l.ch}</span>)}</span>
+        <span class="chars" aria-hidden="true">{letters('KING', 3).map((l) => <span class="ch" style={`--d:${l.i}`}>{l.ch}</span>)}</span>
+      </h1>
+    </div>
+    <div class="block rv-line line-top" style="--at:520">
+      <p class="intro reveal" style="--at:640">{s.heroIntro}</p>
       {
         newest && (
-          <a class="latest" href={localePath(lang, `/apps/${newest.app.slug}`)}>
-            <span class="label">{s.heroLatest}</span>
+          <a class="latest reveal" style="--at:760" href={localePath(lang, `/apps/${newest.app.slug}`)} data-magnetic>
+            <span class="label" data-scramble style="--at:860">
+              {s.heroLatest}
+            </span>
             <span class="latest-name">
               {newest.app.name} <span class="num">{newest.release.version}</span>
             </span>
-            <span class="label">
+            <span class="label" data-scramble style="--at:940">
               {formatDate(newest.release.date, lang)} · {[...new Set(newest.release.files.map((f) => PLATFORM_LABEL[f.platform]))].join(' · ')}
             </span>
             <span class="latest-go" aria-hidden="true">
@@ -42,6 +46,16 @@ const letters = (word: string, offset: number) => [...word].map((ch, i) => ({ ch
   </div>
 </section>
 
+<script>
+  import { playIntro } from '../../scripts/motion';
+  const hero = document.querySelector<HTMLElement>('.hero[data-intro]');
+  if (hero) {
+    // Wait for the wordmark font so the letters rise in their real shape.
+    const go = () => playIntro(hero);
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(go);
+  }
+</script>
+
 <style>
   .hero {
     position: relative;
@@ -53,6 +67,7 @@ const letters = (word: string, offset: number) => [...word].map((ch, i) => ({ ch
     flex-direction: column;
     justify-content: flex-end;
     isolation: isolate;
+    --at0: 80ms;
   }
   .hero > :global(.sky) {
     z-index: -1;
@@ -72,36 +87,6 @@ const letters = (word: string, offset: number) => [...word].map((ch, i) => ({ ch
     white-space: nowrap;
     margin-left: -0.04em;
   }
-  .mark-word {
-    display: inline-flex;
-    overflow: hidden;
-    padding-top: 0.06em;
-    margin-top: -0.06em;
-  }
-  .ch {
-    display: inline-block;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html.js) .ch {
-      animation: rise 900ms var(--ease) both;
-      animation-delay: calc(120ms + var(--d) * 55ms);
-    }
-    :global(html.js) .block,
-    :global(html.js) .hero-kicker {
-      animation: fade 900ms var(--ease) 520ms both;
-    }
-  }
-  @keyframes rise {
-    from {
-      transform: translateY(105%);
-    }
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-  }
   .block {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
@@ -109,7 +94,6 @@ const letters = (word: string, offset: number) => [...word].map((ch, i) => ({ ch
     align-items: end;
     margin-top: clamp(28px, 3.5vw, 48px);
     padding-top: 24px;
-    border-top: 1px solid var(--line-2);
   }
   .intro {
     font-size: clamp(18px, 1.7vw, 22px);
@@ -125,7 +109,7 @@ const letters = (word: string, offset: number) => [...word].map((ch, i) => ({ ch
     border-radius: var(--r-sm);
     box-shadow: inset 0 0 0 1px var(--line-2);
     background: rgba(255, 255, 255, 0.02);
-    transition: background-color var(--dur-1) var(--ease);
+    transition: background-color var(--dur-1) var(--ease), opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease);
   }
   .latest:hover {
     background: rgba(255, 255, 255, 0.06);
@@ -146,7 +130,26 @@ const letters = (word: string, offset: number) => [...word].map((ch, i) => ({ ch
     transition: transform var(--dur-2) var(--ease);
   }
   .latest:hover .latest-go {
-    transform: translateX(4px);
+    transform: translateX(5px);
+  }
+  /* Scrolling away: the wordmark lifts, shrinks a little and fades, slower than the page. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-exit {
+        transform-origin: 0 100%;
+        animation-name: mark-out;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0 85vh;
+      }
+      @keyframes mark-out {
+        to {
+          transform: translate3d(0, 16vh, 0) scale(0.9);
+          opacity: 0.08;
+        }
+      }
+    }
   }
   @media (max-width: 760px) {
     .hero {

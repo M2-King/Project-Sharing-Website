@@ -1,4 +1,5 @@
 ---
+import Title from '../Title.astro';
 import { Image, getImage } from 'astro:assets';
 import Icon from '../Icon.astro';
 import type { App } from '../../lib/apps';
@@ -21,8 +22,8 @@ const shots = await Promise.all(
 ---
 <section class="section app-sec" id="screenshots" aria-labelledby="shots-title">
   <div class="container">
-    <div class="section-head reveal">
-      <h2 class="h2" id="shots-title">{s.tabScreenshots}</h2>
+    <div class="section-head rv-line">
+      <Title id="shots-title">{s.tabScreenshots}</Title>
       <div class="shots-nav">
         <button class="btn btn--line btn--icon btn--sm" type="button" data-shots-prev aria-label={s.previous}><Icon name="chevron-left" size={18} /></button>
         <button class="btn btn--line btn--icon btn--sm" type="button" data-shots-next aria-label={s.next}><Icon name="chevron-right" size={18} /></button>
@@ -34,7 +35,7 @@ const shots = await Promise.all(
       {
         shots.map((shot, i) => (
           <li class="reveal" style={`--i:${i}; --ratio:${shot.ratio}`}>
-            <figure>
+            <figure class="shot-fig">
               <button type="button" class="shot" data-lightbox={i} data-src={shot.large} data-caption={shot.caption} aria-label={shot.caption || `${app.name} ${i + 1}`}>
                 <Image
                   src={shot.image}
@@ -102,6 +103,32 @@ const shots = await Promise.all(
     display: flex;
     flex-direction: column;
     gap: 14px;
+  }
+  /* Depth along the rail: shots near the edges sit back a little. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .shot-fig {
+        animation-name: rail-depth;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view(inline);
+      }
+      @keyframes rail-depth {
+        0% {
+          transform: scale(0.9);
+          opacity: 0.35;
+        }
+        22%,
+        78% {
+          transform: none;
+          opacity: 1;
+        }
+        100% {
+          transform: scale(0.9);
+          opacity: 0.35;
+        }
+      }
+    }
   }
   .shot {
     display: block;

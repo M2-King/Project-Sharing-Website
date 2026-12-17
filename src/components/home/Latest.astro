@@ -1,5 +1,6 @@
 ---
 import AppIcon from '../AppIcon.astro';
+import Title from '../Title.astro';
 import Icon from '../Icon.astro';
 import { latestReleases } from '../../lib/apps';
 import { formatDate, localePath, pick, t, type Lang } from '../../lib/i18n';
@@ -13,11 +14,11 @@ const rows = latestReleases(8);
 ---
 <section class="section" id="releases" aria-labelledby="releases-title">
   <div class="container">
-    <div class="section-head reveal">
-      <h2 class="h2" id="releases-title">{s.releasesTitle}</h2>
+    <div class="section-head rv-line">
+      <Title id="releases-title">{s.releasesTitle}</Title>
     </div>
-    <div class="log reveal" role="table" aria-labelledby="releases-title">
-      <div class="row head" role="row">
+    <div class="log rv-rows" role="table" aria-labelledby="releases-title">
+      <div class="row head" role="row" style="--n:0">
         <span class="label" role="columnheader">{s.colDate}</span>
         <span class="label" role="columnheader">{s.colApp}</span>
         <span class="label" role="columnheader">{s.colVersion}</span>
@@ -25,8 +26,8 @@ const rows = latestReleases(8);
         <span role="columnheader"><span class="sr-only">{s.tabVersions}</span></span>
       </div>
       {
-        rows.map(({ app, release }) => (
-          <a class="row" role="row" href={`${localePath(lang, `/apps/${app.slug}`)}#versions`}>
+        rows.map(({ app, release }, i) => (
+          <a class="row" role="row" href={`${localePath(lang, `/apps/${app.slug}`)}#versions`} style={`--n:${i + 1}`}>
             <span class="c-date num" role="cell">
               {formatDate(release.date, lang)}
             </span>
