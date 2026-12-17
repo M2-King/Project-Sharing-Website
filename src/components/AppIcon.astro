@@ -4,18 +4,18 @@ import type { App } from '../lib/apps';
 
 interface Props {
   app: App;
+  /** Rendered size in px. With `fluid`, the icon fills its box and `size` only picks the image resolution. */
   size: number;
+  fluid?: boolean;
   class?: string;
   /** Morph between pages with the View Transitions API. */
   transition?: boolean;
   eager?: boolean;
 }
-const { app, size, class: cls, transition = false, eager = false } = Astro.props;
+const { app, size, fluid = false, class: cls, transition = false, eager = false } = Astro.props;
+const style = [fluid ? '' : `width:${size}px;height:${size}px;`, transition ? `view-transition-name:icon-${app.slug};` : ''].join('');
 ---
-<span
-  class:list={['app-icon', cls]}
-  style={`width:${size}px;height:${size}px;${transition ? `view-transition-name:icon-${app.slug};` : ''}`}
->
+<span class:list={['app-icon', { 'app-icon--fluid': fluid }, cls]} style={style || undefined}>
   <Image
     src={app.iconImage}
     alt=""
@@ -27,3 +27,10 @@ const { app, size, class: cls, transition = false, eager = false } = Astro.props
     decoding="async"
   />
 </span>
+
+<style>
+  .app-icon--fluid {
+    width: 100%;
+    height: 100%;
+  }
+</style>

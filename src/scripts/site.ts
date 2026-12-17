@@ -1,6 +1,7 @@
 // Site-wide behaviour. Small on purpose: the pages work without it.
 
 import { initMotion } from './motion';
+import { initDownloads } from './download';
 
 /* Copy buttons: [data-copy="text"] and code blocks */
 async function copyText(text: string) {
@@ -166,3 +167,4 @@ function initSearch() {
 
 initMotion();
 initSearch();
+initDownloads();

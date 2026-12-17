@@ -1,5 +1,4 @@
 ---
-import Title from '../Title.astro';
 import type { ChangelogEntry } from '../../lib/markdown';
 import { formatDate, t, type Lang } from '../../lib/i18n';
 
@@ -14,112 +13,90 @@ const s = t[lang];
 const SHOWN = 6;
 const first = entries.slice(0, SHOWN);
 const rest = entries.slice(SHOWN);
-const more = s.olderVersions(rest.length);
 ---
-<section class="section app-sec" id="changelog" aria-labelledby="changelog-title">
-  <div class="container">
-    <div class="section-head rv-line">
-      <Title id="changelog-title">{s.tabChangelog}</Title>
-    </div>
-    {intro && <div class="prose reveal" set:html={intro} />}
-    <ol class="tl">
-      {
-        first.map((e) => (
-          <li class="tl-item reveal rv-line">
-            <div class="tl-head">
-              <p class="tl-ver num" data-scramble>{e.version}</p>
-              <p class="label tl-date">
-                {e.date ? formatDate(e.date, lang) : ''}
-                {e.version === latestVersion && <span class="tag tag--solid">{s.latest}</span>}
-              </p>
-            </div>
-            <div class="prose tl-body" set:html={e.html} />
-          </li>
-        ))
-      }
-    </ol>
-    {
-      rest.length > 0 && (
-        <details class="tl-more">
-          <summary class="btn btn--line btn--sm">{more}</summary>
-          <ol class="tl">
-            {rest.map((e) => (
-              <li class="tl-item">
-                <div class="tl-head">
-                  <p class="tl-ver num">{e.version}</p>
-                  <p class="label tl-date">{e.date ? formatDate(e.date, lang) : ''}</p>
-                </div>
-                <div class="prose tl-body" set:html={e.html} />
-              </li>
-            ))}
-          </ol>
-        </details>
-      )
-    }
+<section class="sec" id="changelog" aria-labelledby="changelog-title">
+  <div class="sec-head">
+    <h2 class="t-title" id="changelog-title">{s.tabChangelog}</h2>
   </div>
+  {intro && <div class="prose" set:html={intro} />}
+  <ol class="cl">
+    {
+      first.map((e, i) => (
+        <li class="cl-item reveal" style={`--i:${Math.min(i, 3)}`}>
+          <div class="cl-head">
+            <span class="cl-ver num">{e.version}</span>
+            {e.version === latestVersion && <span class="tag tag--solid">{s.latest}</span>}
+            {e.date && <span class="cl-date num">{formatDate(e.date, lang)}</span>}
+          </div>
+          <div class="prose" set:html={e.html} />
+        </li>
+      ))
+    }
+  </ol>
+  {
+    rest.length > 0 && (
+      <details class="cl-more">
+        <summary class="pill">{s.olderVersions(rest.length)}</summary>
+        <ol class="cl">
+          {rest.map((e) => (
+            <li class="cl-item">
+              <div class="cl-head">
+                <span class="cl-ver num">{e.version}</span>
+                {e.date && <span class="cl-date num">{formatDate(e.date, lang)}</span>}
+              </div>
+              <div class="prose" set:html={e.html} />
+            </li>
+          ))}
+        </ol>
+      </details>
+    )
+  }
 </section>
 
 <style>
-  .tl {
+  .cl {
     list-style: none;
     margin: 0;
     padding: 0;
-    position: relative;
-  }
-  .tl-item {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 24px 48px;
-    padding: 30px 0;
-  }
-  .tl-item::after {
-    background: var(--line);
-  }
-  .tl-more .tl-item {
-    border-bottom: 1px solid var(--line);
-  }
-  .tl-more .tl-item::after {
-    display: none;
-  }
-  .tl-item:first-child {
-    padding-top: 6px;
-  }
-  .tl-ver {
-    font-size: clamp(30px, 3vw, 40px);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0.01em;
-  }
-  .tl-date {
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
     gap: 12px;
+    max-width: 820px;
   }
-  .tl-body {
-    padding-top: 4px;
+  .cl-item {
+    padding: 18px 20px;
+    border-radius: var(--r-card);
+    background: var(--elev);
   }
-  .tl-more {
-    margin-top: 24px;
-  }
-  .tl-more summary {
-    list-style: none;
-    cursor: pointer;
-  }
-  .tl-more summary::-webkit-details-marker {
-    display: none;
-  }
-  .tl-more[open] summary {
+  .cl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
     margin-bottom: 8px;
   }
-  .tl-more .tl-item:first-child {
-    border-top: 0;
+  .cl-ver {
+    font-size: 20px;
+    font-weight: 800;
   }
-  @media (max-width: 760px) {
-    .tl-item {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
-      padding: 28px 0;
-    }
+  .cl-date {
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .cl-item :global(.prose) {
+    font-size: 15px;
+  }
+  .cl-more {
+    margin-top: 14px;
+  }
+  .cl-more summary {
+    list-style: none;
+    cursor: pointer;
+    width: fit-content;
+  }
+  .cl-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .cl-more[open] summary {
+    margin-bottom: 12px;
   }
 </style>

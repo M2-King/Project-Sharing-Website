@@ -1,15 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import AppHero from '../components/app/AppHero.astro';
-import LocalNav from '../components/app/LocalNav.astro';
+import AlbumHeader from '../components/app/AlbumHeader.astro';
+import FileList from '../components/app/FileList.astro';
 import Overview from '../components/app/Overview.astro';
 import Install from '../components/app/Install.astro';
 import Changelog from '../components/app/Changelog.astro';
 import Screenshots from '../components/app/Screenshots.astro';
-import Versions from '../components/app/Versions.astro';
 import QrDialog from '../components/app/QrDialog.astro';
-import { docsFor, type App } from '../lib/apps';
-import { localePath, pick, t, type Lang } from '../lib/i18n';
+import AppShelf from '../components/AppShelf.astro';
+import { docsFor, getApps, type App } from '../lib/apps';
+import { appColors } from '../lib/color';
+import { formatDate, localePath, pick, t, type Lang } from '../lib/i18n';
 import { site } from '../site.config';
 
 interface Props {
@@ -20,26 +21,64 @@ const { app, lang } = Astro.props;
 const s = t[lang];
 const docs = docsFor(app, lang);
 const path = `/apps/${app.slug}`;
+const colors = await appColors(app);
+const more = getApps().filter((a) => a.slug !== app.slug);
 const sections = [
+  { id: 'versions', label: s.tabVersions, show: true },
   { id: 'overview', label: s.tabOverview, show: true },
   { id: 'screenshots', label: s.tabScreenshots, show: app.screenshotList.length > 0 },
   { id: 'install', label: s.tabInstall, show: !!docs.install?.sections.length || !!docs.install?.intro },
   { id: 'changelog', label: s.tabChangelog, show: !!docs.changelog?.entries.length },
-  { id: 'versions', label: s.tabVersions, show: true },
 ].filter((x) => x.show);
 const pageUrl = new URL(localePath(lang, path), site.url).href;
 ---
-<Base lang={lang} path={path} title={app.name} description={`${pick(app.tagline, lang)} ${pick(app.description, lang)}`.trim()} ogImage={`/og/${app.slug}.png`} noindex={app.template || app.hidden}>
-  <div id="top"></div>
-  <AppHero app={app} lang={lang} />
-  <LocalNav app={app} lang={lang} sections={sections} />
+<Base
+  lang={lang}
+  path={path}
+  title={app.name}
+  description={`${pick(app.tagline, lang)} ${pick(app.description, lang)}`.trim()}
+  ogImage={`/og/${app.slug}.png`}
+  noindex={app.template || app.hidden}
+  current={app.slug}
+  panelStyle={`--app-base:${colors.base}; --app-btn:${colors.btn}`}
+>
+  <AlbumHeader app={app} lang={lang} sections={sections} />
+  <FileList app={app} lang={lang} />
   <Overview app={app} lang={lang} readme={docs.readme} />
   {app.screenshotList.length > 0 && <Screenshots app={app} lang={lang} />}
   {docs.install && (docs.install.sections.length > 0 || docs.install.intro) && <Install lang={lang} intro={docs.install.intro} sections={docs.install.sections} />}
   {docs.changelog && docs.changelog.entries.length > 0 && <Changelog lang={lang} intro={docs.changelog.intro} entries={docs.changelog.entries} latestVersion={app.latest.version} />}
-  <Versions app={app} lang={lang} />
+  {
+    more.length > 0 && (
+      <section class="sec" aria-labelledby="more-title">
+        <div class="sec-head">
+          <h2 class="t-title" id="more-title">{s.moreBy}</h2>
+          <a class="more" href={`${localePath(lang, '/')}#apps`}>{s.showAll}</a>
+        </div>
+        <AppShelf lang={lang} apps={more} />
+      </section>
+    )
+  }
+  <p class="credits">
+    <span class="num">{formatDate(app.latest.date, lang)}</span>
+    <span>{s.copyright(Number(app.latest.date.slice(0, 4)))}</span>
+  </p>
   <QrDialog lang={lang} url={pageUrl} />
   <script>
     import '../scripts/app-page';
   </script>
 </Base>
+
+<style>
+  .credits {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 32px var(--pad) 0;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .credits span:first-child {
+    font-size: 14px;
+  }
+</style>

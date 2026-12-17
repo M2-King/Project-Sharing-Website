@@ -1,0 +1,236 @@
+---
+// Every release and its files, listed like tracks grouped into discs. The newest version is open;
+// older ones fold up. The number turns into a download button on hover.
+import Icon from '../Icon.astro';
+import type { App } from '../../lib/apps';
+import { formatDate, formatSize, pick, PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  app: App;
+  lang: Lang;
+}
+const { app, lang } = Astro.props;
+const s = t[lang];
+const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'file';
+---
+<section class="sec files" id="versions" aria-label={s.tabVersions}>
+  <div class="rows-head fl-grid" aria-hidden="true">
+    <span>#</span>
+    <span>{s.colFile}</span>
+    <span class="c-plat">{s.colPlatform}</span>
+    <span class="c-sha">SHA-256</span>
+    <span class="c-size">{s.colSize}</span>
+  </div>
+
+  {
+    app.releases.map((r, ri) => (
+      <details class="disc" open={ri === 0}>
+        <summary class="disc-head">
+          <span class="disc-row">
+            <Icon name="disc" size={18} />
+            <span class="disc-title">{s.versionGroup(r.version)}</span>
+            {ri === 0 && <span class="tag tag--solid">{s.latest}</span>}
+            <span class="disc-meta num">{formatDate(r.date, lang)}</span>
+            <Icon name="chevron-down" size={18} class="disc-chev" />
+          </span>
+          {r.notes && <span class="disc-notes">{pick(r.notes, lang)}</span>}
+        </summary>
+        <ol class="rows rv-rows">
+          {r.files.map((f, i) => (
+            <li class="row fl-grid" style={`--n:${i}`}>
+              <a
+                class="idx"
+                href={f.url}
+                aria-label={`${f.kind === 'link' ? s.open : s.download} ${f.kind === 'link' ? PLATFORM_LABEL[f.platform] : f.label}`}
+                title={f.kind === 'link' ? s.open : s.download}
+                {...(f.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}
+              >
+                <span class="off-hover num">{i + 1}</span>
+                <span class="on-hover">
+                  <Icon name={f.kind === 'link' ? 'arrow-up-right' : 'download-solid'} size={16} />
+                </span>
+              </a>
+              <div class="fl-main">
+                <a class="row-title u" href={f.url} {...(f.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}>
+                  {f.kind === 'link' ? new URL(f.url).host : f.label}
+                </a>
+                <span class="row-sub">{[f.arch, formatDate(r.date, lang)].filter(Boolean).join(' · ')}</span>
+              </div>
+              <span class="c-plat">{PLATFORM_LABEL[f.platform]}</span>
+              <span class="c-sha">
+                {f.sha256 && (
+                  <button class="sha" type="button" data-copy={f.sha256} title={`${s.copySha}: ${f.sha256}`}>
+                    <code>
+                      {f.sha256.slice(0, 8)}…{f.sha256.slice(-6)}
+                    </code>
+                    <Icon name="copy" size={14} class="ic-idle" />
+                    <Icon name="check" size={14} class="ic-done" />
+                    <span class="sr-only" data-copy-label>{s.copySha}</span>
+                  </button>
+                )}
+              </span>
+              <span class="c-size num">{f.kind === 'download' ? formatSize(f.size) : '—'}</span>
+            </li>
+          ))}
+        </ol>
+      </details>
+    ))
+  }
+
+  <details class="verify">
+    <summary>{s.verifyTitle}</summary>
+    <div class="verify-grid">
+      <div>
+        <p class="verify-k">{s.verifyWin}</p>
+        <div class="code"><pre><code>Get-FileHash .\{sample} -Algorithm SHA256</code></pre><button type="button" class="code-copy" data-copy-code>{s.copy}</button></div>
+      </div>
+      <div>
+        <p class="verify-k">{s.verifyMac}</p>
+        <div class="code"><pre><code>shasum -a 256 {sample}</code></pre><button type="button" class="code-copy" data-copy-code>{s.copy}</button></div>
+      </div>
+    </div>
+  </details>
+</section>
+
+<style>
+  .files {
+    padding-top: 8px;
+  }
+  .fl-grid {
+    grid-template-columns: 16px minmax(0, 4fr) minmax(0, 1.4fr) minmax(0, 2fr) 80px;
+    gap: 16px;
+  }
+  .c-size {
+    justify-self: end;
+  }
+  .fl-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .idx {
+    z-index: 1;
+  }
+  .disc {
+    margin-top: 8px;
+  }
+  .disc-head {
+    list-style: none;
+    display: block;
+    padding: 10px 16px;
+    border-radius: 4px;
+    color: var(--text-2);
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color var(--dur-1) var(--ease);
+  }
+  .disc-head::-webkit-details-marker {
+    display: none;
+  }
+  .disc-head:hover {
+    background: var(--hover);
+  }
+  .disc-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .disc-title {
+    color: var(--text);
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .disc-notes {
+    display: block;
+    margin-top: 4px;
+    padding-left: 30px;
+    font-size: 14px;
+  }
+  .disc-head :global(.disc-chev) {
+    margin-left: auto;
+    transition: transform var(--dur-2) var(--ease);
+  }
+  .disc[open] .disc-head :global(.disc-chev) {
+    transform: rotate(180deg);
+  }
+  .sha {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+    border-radius: 4px;
+    padding: 4px 6px;
+    margin-left: -6px;
+    transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+  }
+  .sha code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+  .sha:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .sha :global(.ic-done),
+  .sha:global(.is-copied) :global(.ic-idle) {
+    display: none;
+  }
+  .sha:global(.is-copied) :global(.ic-done) {
+    display: block;
+    color: var(--app-btn);
+  }
+  .verify {
+    margin-top: 20px;
+    padding: 0 16px;
+  }
+  .verify summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-2);
+    width: fit-content;
+  }
+  .verify summary:hover {
+    color: var(--text);
+  }
+  .verify-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .verify-k {
+    font-size: 13px;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+  @media (max-width: 860px) {
+    .fl-grid {
+      grid-template-columns: 16px minmax(0, 1fr) auto;
+      grid-template-areas: 'i main size' 'i sha sha';
+      padding-block: 8px;
+      row-gap: 2px;
+    }
+    .rows-head {
+      display: none;
+    }
+    .fl-grid > .idx {
+      grid-area: i;
+    }
+    .fl-main {
+      grid-area: main;
+    }
+    .c-size {
+      grid-area: size;
+    }
+    .c-sha {
+      grid-area: sha;
+    }
+    .c-plat {
+      display: none;
+    }
+    .verify-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

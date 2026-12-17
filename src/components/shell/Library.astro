@@ -1,0 +1,168 @@
+---
+// Left panel: every app, like a music library. Filter by platform with the chips.
+import AppIcon from '../AppIcon.astro';
+import Icon from '../Icon.astro';
+import { getApps, platformsOf } from '../../lib/apps';
+import { localePath, PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  current?: string;
+}
+const { lang, current } = Astro.props;
+const s = t[lang];
+const apps = getApps();
+const platforms = platformsOf(apps);
+const sub = (ps: string[]) => `${s.appTypeMulti} · ${ps.join(', ')}`;
+---
+<aside class="lib" aria-label={s.library} style="view-transition-name: library">
+  <div class="lib-head">
+    <a class="lib-title" href={`${localePath(lang, '/')}#apps`} title={s.library}>
+      <Icon name="library" size={24} />
+      <span>{s.library}</span>
+    </a>
+  </div>
+  {
+    platforms.length > 1 && (
+      <div class="chips lib-chips" role="group" aria-label={s.filterLabel} data-lib-chips>
+        {platforms.map((p) => (
+          <button type="button" class="chip" data-lib-filter={p} aria-pressed="false">
+            {PLATFORM_LABEL[p]}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <ul class="lib-list">
+    {
+      apps.map((app) => (
+        <li data-lib-platforms={app.platforms.join(' ')}>
+          <a class:list={['lib-item', { on: app.slug === current }]} href={localePath(lang, `/apps/${app.slug}`)} aria-current={app.slug === current ? 'page' : undefined} title={app.name}>
+            <AppIcon app={app} size={48} />
+            <span class="lib-text">
+              <span class="lib-name">{app.name}</span>
+              <span class="lib-sub">{sub(app.platforms.map((p) => PLATFORM_LABEL[p]))}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="lib-empty muted" data-lib-empty hidden>{s.libraryEmpty}</p>
+</aside>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-lib-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-lib-platforms]');
+  const empty = document.querySelector<HTMLElement>('[data-lib-empty]');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const on = chip.getAttribute('aria-pressed') !== 'true';
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip && on)));
+      const p = on ? chip.dataset.libFilter! : null;
+      let n = 0;
+      items.forEach((el) => {
+        const show = !p || el.dataset.libPlatforms!.split(' ').includes(p);
+        el.hidden = !show;
+        if (show) n++;
+      });
+      if (empty) empty.hidden = n > 0;
+    }),
+  );
+</script>
+
+<style>
+  .lib {
+    position: sticky;
+    top: var(--top-h);
+    height: calc(100svh - var(--top-h) - 8px);
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border-radius: var(--r-panel);
+    overflow: hidden;
+  }
+  .lib-head {
+    padding: 16px 16px 8px 24px;
+  }
+  .lib-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    color: var(--text-2);
+    height: 40px;
+    transition: color var(--dur-1) var(--ease);
+  }
+  .lib-title:hover {
+    color: var(--text);
+  }
+  .lib-chips {
+    padding: 8px 16px;
+  }
+  .lib-list {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .lib-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border-radius: 6px;
+    transition: background-color var(--dur-1) var(--ease);
+  }
+  .lib-item:hover {
+    background: var(--hover);
+  }
+  .lib-item.on {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .lib-item :global(.app-icon) {
+    border-radius: 6px;
+  }
+  .lib-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .lib-name {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lib-item.on .lib-name {
+    color: var(--accent);
+  }
+  .lib-sub {
+    font-size: 14px;
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lib-empty {
+    padding: 16px 24px;
+    font-size: 14px;
+  }
+  /* Narrower screens: icons only */
+  @media (max-width: 1180px) {
+    .lib-title span,
+    .lib-text,
+    .lib-chips {
+      display: none;
+    }
+    .lib-head {
+      padding: 16px 0 8px;
+      display: flex;
+      justify-content: center;
+    }
+    .lib-item {
+      justify-content: center;
+    }
+  }
+</style>

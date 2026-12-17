@@ -1,0 +1,90 @@
+---
+import { getApps } from '../../lib/apps';
+import { localePath, t, type Lang } from '../../lib/i18n';
+import { site } from '../../site.config';
+
+interface Props {
+  lang: Lang;
+  altPath: string | null;
+}
+const { lang, altPath } = Astro.props;
+const s = t[lang];
+const home = localePath(lang, '/');
+const apps = getApps();
+---
+<footer class="pfoot">
+  <div class="cols">
+    <div>
+      <p class="h">{s.library}</p>
+      <ul>
+        {apps.map((a) => <li><a href={localePath(lang, `/apps/${a.slug}`)}>{a.name}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <p class="h">Tim King</p>
+      <ul>
+        <li><a href={home === '/' ? '/#releases' : `${home}#releases`}>{s.navReleases}</a></li>
+        <li><a href={localePath(lang, '/about')}>{s.navAbout}</a></li>
+        {site.contact.github && <li><a href={site.contact.github} rel="noopener">GitHub</a></li>}
+      </ul>
+    </div>
+    <div>
+      <p class="h">{s.language}</p>
+      <ul>
+        <li>{lang === 'en' ? <span>English</span> : altPath ? <a href={altPath} data-set-lang="en" lang="en">English</a> : null}</li>
+        <li>{lang === 'zh' ? <span>简体中文</span> : altPath ? <a href={altPath} data-set-lang="zh" lang="zh-CN">简体中文</a> : null}</li>
+      </ul>
+    </div>
+  </div>
+  <hr />
+  <p class="copy">{s.copyright(new Date().getFullYear())}</p>
+</footer>
+
+<style>
+  .pfoot {
+    padding: 40px var(--pad) 48px;
+    margin-top: 48px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 220px));
+    gap: 24px 32px;
+  }
+  .h {
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  li {
+    color: var(--text-2);
+  }
+  a {
+    color: var(--text-2);
+    transition: color var(--dur-1) var(--ease);
+  }
+  a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  hr {
+    border: 0;
+    height: 1px;
+    background: var(--line);
+    margin: 32px 0 24px;
+  }
+  .copy {
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  @media (max-width: 760px) {
+    .pfoot {
+      padding-bottom: 120px;
+    }
+  }
+</style>

@@ -1,5 +1,4 @@
 ---
-import Title from '../Title.astro';
 import Icon from '../Icon.astro';
 import type { App } from '../../lib/apps';
 import { t, type Lang } from '../../lib/i18n';
@@ -12,87 +11,78 @@ interface Props {
 const { app, lang, readme } = Astro.props;
 const s = t[lang];
 ---
-<section class="section app-sec" id="overview" aria-labelledby="overview-title">
-  <div class="container">
-    <div class="section-head rv-line">
-      <Title id="overview-title">{s.tabOverview}</Title>
-      {
-        app.links.length > 0 && (
-          <ul class="links">
-            {app.links.map((l) => (
-              <li>
-                <a class="go" href={l.url} target="_blank" rel="noopener noreferrer">
-                  {l.label}
-                  <Icon name="arrow-up-right" size={16} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )
-      }
-    </div>
-    {!readme && <p class="muted">{s.noDocs}</p>}
-    {readme?.intro && <div class="intro reveal" set:html={readme.intro} />}
+<section class="sec" id="overview" aria-labelledby="overview-title">
+  <div class="sec-head">
+    <h2 class="t-title" id="overview-title">{s.tabOverview}</h2>
     {
-      readme && readme.sections.length > 0 && (
-        <div class="rows">
-          {readme.sections.map((sec) => (
-            <div class="row rv-line">
-              <Title as="h3" class="row-title">{sec.title}</Title>
-              <div class="prose reveal" style="--i:1" set:html={sec.html} />
-            </div>
+      app.links.length > 0 && (
+        <span class="links">
+          {app.links.map((l) => (
+            <a class="pill" href={l.url} target="_blank" rel="noopener noreferrer">
+              {l.label}
+              <Icon name="arrow-up-right" size={14} />
+            </a>
           ))}
-        </div>
+        </span>
       )
     }
   </div>
+  {!readme && <p class="muted">{s.noDocs}</p>}
+  {readme?.intro && <div class="intro reveal" set:html={readme.intro} />}
+  {
+    readme && readme.sections.length > 0 && (
+      <div class="grid">
+        {readme.sections.map((sec, i) => (
+          <article class="box reveal" style={`--i:${i % 3}`}>
+            <h3 class="box-title">{sec.title}</h3>
+            <div class="prose" set:html={sec.html} />
+          </article>
+        ))}
+      </div>
+    )
+  }
 </section>
 
 <style>
   .links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
-    gap: 28px;
+    gap: 8px;
   }
   .intro {
-    max-width: 40em;
-    font-size: clamp(20px, 2vw, 26px);
-    line-height: 1.45;
-    letter-spacing: -0.012em;
+    max-width: 52em;
+    font-size: clamp(18px, 1.7vw, 22px);
+    line-height: 1.5;
+    font-weight: 500;
     color: var(--text);
-    margin-bottom: clamp(48px, 6vw, 80px);
-  }
-  .intro :global(p + p) {
-    margin-top: 0.8em;
+    margin-bottom: 24px;
   }
   .intro :global(code) {
     font-size: 0.8em;
   }
-  .row {
+  .grid {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 20px 48px;
-    padding: 32px 0 36px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 12px;
   }
-  .row::after {
-    background: var(--line);
+  .box {
+    background: var(--elev);
+    border-radius: var(--r-card);
+    padding: 20px 22px 22px;
+    transition: background-color var(--dur-1) var(--ease);
   }
-  .row :global(.row-title) {
-    align-self: start;
+  .box:hover {
+    background: #262626;
   }
-  .row-title {
-    padding-top: 4px;
+  .box-title {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin-bottom: 10px;
   }
-  .row .prose {
-    max-width: 62ch;
+  .box .prose {
+    font-size: 15px;
   }
-  @media (max-width: 860px) {
-    .row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
-      padding: 26px 0 30px;
-    }
+  .box .prose :global(ul) {
+    padding-left: 1.1em;
   }
 </style>

@@ -1,0 +1,387 @@
+---
+// Top of an app page, laid out like an album: cover, type, big title, meta line, then the
+// round download button and quick links.
+import AppIcon from '../AppIcon.astro';
+import Icon from '../Icon.astro';
+import type { App } from '../../lib/apps';
+import { defaultFile, downloadData, fileSub, fileTitle } from '../../lib/files';
+import { formatSize, localePath, PLATFORM_LABEL, pick, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  app: App;
+  lang: Lang;
+  sections: { id: string; label: string }[];
+}
+const { app, lang, sections } = Astro.props;
+const s = t[lang];
+const rel = app.latest;
+const primary = defaultFile(app);
+const platformList = app.platforms.map((p) => PLATFORM_LABEL[p]);
+const listText = new Intl.ListFormat(lang === 'zh' ? 'zh-CN' : 'en', { type: 'disjunction' }).format(platformList);
+const type = app.platforms.length === 1 ? s.appType(platformList[0]) : s.appTypeMulti;
+const sizes = rel.files.filter((f) => f.size).map((f) => f.size!);
+const total = sizes.reduce((a, b) => a + b, 0);
+// Words wrap as words; inside each word the letters rise one by one.
+let k = 0;
+const nameWords = app.name.split(' ').map((w) => [...w].map((ch) => ({ ch, d: k++ })));
+const dlData = JSON.stringify(downloadData(app, lang));
+---
+<div class="mini" data-mini aria-hidden="true">
+  <a class="play play--xs" href={primary.url} data-download={dlData} data-dl-main data-dl-prefix={app.name} tabindex="-1">
+    <Icon name="download-solid" size={18} />
+  </a>
+  <span class="mini-name">{app.name}</span>
+</div>
+
+<section class="album" data-intro>
+  <div class="head">
+    <div class="cover rv-pop" style="--at:40" data-vt>
+      <AppIcon app={app} size={232} fluid transition eager />
+    </div>
+    <div class="head-text">
+      <p class="type reveal" style="--at:140">
+        {type}
+        {app.template && <span class="tag">{s.template}</span>}
+        {!app.template && app.status !== 'stable' && <span class="tag">{s.status[app.status]}</span>}
+      </p>
+      <h1 class="t-hero title" style={`view-transition-name:name-${app.slug}`} aria-label={app.name} data-vt>
+        {nameWords.map((word) => (
+          <span class="chars" aria-hidden="true">
+            {word.map((c) => (
+              <span class="ch" style={`--d:${c.d}`}>
+                {c.ch}
+              </span>
+            ))}
+          </span>
+        ))}
+      </h1>
+      <p class="desc reveal" style="--at:360">{pick(app.tagline, lang)}</p>
+      <p class="meta reveal" style="--at:440">
+        <a class="by u" href={localePath(lang, '/about')}><span class="avatar">TK</span>Tim King</a>
+        <span class="dot">•</span>
+        <span class="num">{rel.date.slice(0, 4)}</span>
+        <span class="dot">•</span>
+        <span>{s.files(rel.files.length)}{total ? `, ${formatSize(total)}` : ''}</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="actions reveal" style="--at:520" id="download" data-download={dlData} data-app={app.name} data-platforms={listText}>
+    <a class="play" href={primary.url} data-dl-main data-dl-prefix={app.name} aria-label={`${app.name}: ${fileTitle(primary, lang)}`} title={fileTitle(primary, lang)} {...(primary.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}>
+      <Icon name="download-solid" size={26} />
+    </a>
+    <div class="act-text">
+      <span class="act-title" data-dl-title>{fileTitle(primary, lang)}</span>
+      <span class="act-sub" data-dl-sub>{fileSub(primary)}</span>
+    </div>
+    <div class="act-tools">
+      {
+        rel.files.length > 1 && (
+          <button class="pill" type="button" popovertarget="dl-menu">
+            {s.otherPlatforms}
+            <Icon name="chevron-down" size={16} />
+          </button>
+        )
+      }
+      <button class="ibtn" type="button" data-open-qr aria-label={s.qrTitle} title={s.qrTitle}>
+        <Icon name="qr" size={24} />
+      </button>
+      <button class="ibtn" type="button" data-copy="url" aria-label={s.copyLink} title={s.copyLink}>
+        <Icon name="link" size={24} class="ic-idle" />
+        <Icon name="check" size={24} class="ic-done" />
+        <span class="sr-only" data-copy-label>{s.copyLink}</span>
+      </button>
+    </div>
+    <p class="dl-note" data-dl-note hidden></p>
+
+    <div class="sheet dl-menu" id="dl-menu" popover>
+      <p class="dl-menu-title">{s.allFiles} · <span class="num">{rel.version}</span></p>
+      <ul>
+        {
+          rel.files.map((f) => (
+            <li>
+              <a href={f.url} {...(f.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}>
+                <span class="dl-menu-plat">{PLATFORM_LABEL[f.platform]}</span>
+                <span class="dl-menu-file">{f.kind === 'link' ? new URL(f.url).host : f.label}</span>
+                <span class="dl-menu-meta num">{[f.arch, f.kind === 'download' ? formatSize(f.size) : null].filter(Boolean).join(' · ')}</span>
+                <Icon name={f.kind === 'link' ? 'arrow-up-right' : 'download'} size={18} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <nav class="chips jump reveal" style="--at:600" aria-label={app.name}>
+    {sections.map((sec) => <a class="chip" href={`#${sec.id}`}>{sec.label}</a>)}
+  </nav>
+  {app.template && <p class="template-note muted">{s.templateNote}</p>}
+</section>
+
+<script>
+  import { playIntro } from '../../scripts/motion';
+  const album = document.querySelector<HTMLElement>('.album[data-intro]');
+  if (album) Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(() => playIntro(album));
+
+  // Compact bar with the app name and download button once the header has scrolled away.
+  const mini = document.querySelector<HTMLElement>('[data-mini]');
+  const head = document.querySelector<HTMLElement>('.album .actions');
+  if (mini && head) {
+    new IntersectionObserver(([e]) => {
+      const on = !e.isIntersecting && e.boundingClientRect.top < 0;
+      mini.classList.toggle('on', on);
+      mini.setAttribute('aria-hidden', String(!on));
+      mini.querySelector('a')?.setAttribute('tabindex', on ? '0' : '-1');
+    }, { rootMargin: '-64px 0px 0px 0px' }).observe(head);
+  }
+</script>
+
+<style>
+  .album {
+    --at0: 120ms;
+    position: relative;
+    background: linear-gradient(
+      180deg,
+      var(--app-base) 0,
+      color-mix(in oklab, var(--app-base) 70%, var(--panel)) 240px,
+      color-mix(in oklab, var(--app-base) 30%, var(--panel)) 420px,
+      var(--panel) 620px
+    );
+  }
+  .head {
+    display: flex;
+    align-items: flex-end;
+    gap: 28px;
+    padding: 72px var(--pad) 28px;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.18));
+  }
+  .cover {
+    flex: none;
+    width: clamp(160px, 18vw, 232px);
+    aspect-ratio: 1;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 4px 60px rgba(0, 0, 0, 0.5);
+  }
+  .cover :global(.app-icon) {
+    border-radius: 0;
+  }
+  .head-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .type {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .title {
+    margin: 6px 0 8px -0.03em;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.24em;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .desc {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: 10px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .by {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #0b0d18;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+  .dot {
+    opacity: 0.7;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 20px;
+    padding: 24px var(--pad);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.22), transparent);
+  }
+  .act-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .act-title {
+    font-weight: 800;
+  }
+  .act-sub {
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .act-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  [data-copy] :global(.ic-done) {
+    display: none;
+  }
+  [data-copy]:global(.is-copied) :global(.ic-done) {
+    display: block;
+    color: var(--app-btn);
+  }
+  [data-copy]:global(.is-copied) :global(.ic-idle) {
+    display: none;
+  }
+  .dl-note {
+    flex-basis: 100%;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .jump {
+    padding: 0 var(--pad) 8px;
+  }
+  .template-note {
+    padding: 8px var(--pad) 0;
+    font-size: 14px;
+  }
+
+  .dl-menu {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(420px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 6px;
+    background: #282828;
+    border: 0;
+    border-radius: 6px;
+  }
+  .dl-menu-title {
+    padding: 10px 12px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-2);
+  }
+  .dl-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .dl-menu a {
+    display: grid;
+    grid-template-columns: 1fr auto 18px;
+    grid-template-areas: 'plat meta ic' 'file meta ic';
+    align-items: center;
+    column-gap: 14px;
+    padding: 8px 12px;
+    border-radius: 3px;
+  }
+  .dl-menu a:hover,
+  .dl-menu a:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .dl-menu-plat {
+    grid-area: plat;
+    font-weight: 600;
+  }
+  .dl-menu-file {
+    grid-area: file;
+    font-size: 13px;
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dl-menu-meta {
+    grid-area: meta;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .dl-menu :global(svg) {
+    grid-area: ic;
+    color: var(--text-2);
+  }
+
+  /* Compact bar */
+  .mini {
+    position: sticky;
+    top: var(--top-h);
+    z-index: 20;
+    height: 64px;
+    margin-bottom: -64px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 var(--pad);
+    background: color-mix(in oklab, var(--app-base) 75%, #000);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease);
+  }
+  .mini.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mini-name {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    transform: translateY(6px);
+    transition: transform var(--dur-2) var(--ease);
+  }
+  .mini.on .mini-name {
+    transform: none;
+  }
+
+  @media (max-width: 760px) {
+    .head {
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: 28px;
+      gap: 20px;
+    }
+    .cover {
+      width: min(60vw, 240px);
+      align-self: center;
+    }
+    .title {
+      font-size: clamp(36px, 11vw, 56px);
+    }
+    .act-tools {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+  }
+  @media (max-width: 640px) {
+    .dl-menu {
+      inset: auto 8px 8px 8px;
+      width: auto;
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+    }
+  }
+</style>

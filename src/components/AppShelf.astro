@@ -1,0 +1,69 @@
+---
+// A row of app cards. The round button in the corner downloads the right file for this device.
+import AppIcon from './AppIcon.astro';
+import Icon from './Icon.astro';
+import type { App } from '../lib/apps';
+import { defaultFile, downloadData } from '../lib/files';
+import { localePath, PLATFORM_LABEL, t, type Lang } from '../lib/i18n';
+import { appColors } from '../lib/color';
+
+interface Props {
+  lang: Lang;
+  apps: App[];
+  /** Give the covers view-transition names so they fly to the app page. */
+  morph?: boolean;
+}
+const { lang, apps, morph = false } = Astro.props;
+const s = t[lang];
+const colors = await Promise.all(apps.map((a) => appColors(a)));
+---
+<ul class="shelf">
+  {
+    apps.map((app, i) => {
+      const f = defaultFile(app);
+      return (
+        <li class="card reveal" style={`--i:${Math.min(i, 5)}; --app-btn:${colors[i].btn}`} data-wash-key={app.slug} data-platforms={app.platforms.join(' ')}>
+          <div class="card-art">
+            <AppIcon app={app} size={360} fluid transition={morph} />
+            <a
+              class="play play--sm"
+              href={f.url}
+              data-download={JSON.stringify(downloadData(app, lang))}
+              data-dl-main
+              data-dl-prefix={app.name}
+              aria-label={`${app.name}: ${s.download}`}
+              title={`${app.name}: ${s.download}`}
+              {...(f.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}
+            >
+              <Icon name="download-solid" size={22} />
+            </a>
+          </div>
+          <a class="card-link" href={localePath(lang, `/apps/${app.slug}`)}>
+            <span class="card-title" style={morph ? `view-transition-name:name-${app.slug}` : undefined}>{app.name}</span>
+          </a>
+          <p class="card-sub">
+            {app.latest.date.slice(0, 4)} · {app.platforms.map((p) => PLATFORM_LABEL[p]).join(', ')}
+          </p>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .card-art :global(.app-icon) {
+    border-radius: 0;
+  }
+  .card-title {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+  }
+  /* The whole card opens the app; the round button stays on top. */
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+</style>

@@ -1,7 +1,9 @@
 ---
 import '../styles/global.css';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
+import TopBar from '../components/shell/TopBar.astro';
+import Library from '../components/shell/Library.astro';
+import TabBar from '../components/shell/TabBar.astro';
+import PanelFooter from '../components/shell/PanelFooter.astro';
 import SearchDialog from '../components/SearchDialog.astro';
 import { HTML_LANG, localePath, t, type Lang } from '../lib/i18n';
 import { site } from '../site.config';
@@ -15,9 +17,14 @@ interface Props {
   ogImage?: string;
   ogType?: 'website' | 'article';
   noindex?: boolean;
+  /** Slug of the app this page is about (highlighted in the library). */
+  current?: string;
+  /** CSS custom properties for the main panel, e.g. the app's colours. */
+  panelStyle?: string;
 }
 
-const { lang, path, title, description, ogImage = '/og/home.png', ogType = 'website', noindex = false } = Astro.props;
+const { lang, path, title, description, ogImage = '/og/home.png', ogType = 'website', noindex = false, current, panelStyle } = Astro.props;
+const isHome = path === '/';
 const s = t[lang];
 const fullTitle = title ? `${title} — ${s.brand}` : s.siteTitle;
 const desc = description ?? s.siteDescription;
@@ -74,20 +81,57 @@ const altPath = path !== null ? localePath(altLang, path) : null;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/D-DIN-PRO-500-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/figtree-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">{s.skip}</a>
-    <Nav lang={lang} altPath={altPath} />
-    <main id="main">
-      <slot />
-    </main>
-    <Footer lang={lang} altPath={altPath} />
+    <TopBar lang={lang} altPath={altPath} isHome={isHome} />
+    <div class="shell">
+      <Library lang={lang} current={current} />
+      <main id="main" class="panel" style={panelStyle}>
+        <slot />
+        <PanelFooter lang={lang} altPath={altPath} />
+      </main>
+    </div>
+    <TabBar lang={lang} isHome={isHome} />
     <SearchDialog lang={lang} />
     <script>
       import '../scripts/site';
     </script>
+    <style is:global>
+      .shell {
+        display: grid;
+        grid-template-columns: var(--side-w) minmax(0, 1fr);
+        gap: 8px;
+        padding: 0 8px 8px;
+        align-items: start;
+      }
+      .panel {
+        position: relative;
+        isolation: isolate;
+        min-height: calc(100svh - var(--top-h) - 8px);
+        background: var(--panel);
+        border-radius: var(--r-panel);
+        overflow: clip;
+      }
+      @media (max-width: 1180px) {
+        .shell {
+          grid-template-columns: 88px minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 760px) {
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 0;
+        }
+        .shell > .lib {
+          display: none;
+        }
+        .panel {
+          border-radius: 0;
+        }
+      }
+    </style>
   </body>
 </html>

@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import Hero from '../components/home/Hero.astro';
-import AppGrid from '../components/home/AppGrid.astro';
-import Latest from '../components/home/Latest.astro';
+import ArtistHeader from '../components/home/ArtistHeader.astro';
+import ReleaseList from '../components/home/ReleaseList.astro';
+import HomeApps from '../components/home/HomeApps.astro';
+import AboutCard from '../components/home/AboutCard.astro';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
@@ -11,7 +12,8 @@ interface Props {
 const { lang } = Astro.props;
 ---
 <Base lang={lang} path="/">
-  <Hero lang={lang} />
-  <AppGrid lang={lang} />
-  <Latest lang={lang} />
+  <ArtistHeader lang={lang} />
+  <ReleaseList lang={lang} />
+  <HomeApps lang={lang} />
+  <AboutCard lang={lang} />
 </Base>

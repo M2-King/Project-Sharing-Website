@@ -1,0 +1,110 @@
+---
+// Newest releases as a numbered list. The number turns into a download button on hover;
+// the rest of the row opens the app.
+import AppIcon from '../AppIcon.astro';
+import Icon from '../Icon.astro';
+import { latestReleases } from '../../lib/apps';
+import { defaultFile } from '../../lib/files';
+import { formatDate, formatSize, localePath, pick, PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
+import type { App } from '../../lib/apps';
+import type { Release } from '../../lib/schema';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const rows = latestReleases(8);
+const fileFor = (app: App, r: Release) => defaultFile(app, r);
+---
+<section class="sec" id="releases" aria-labelledby="releases-title">
+  <div class="sec-head">
+    <h2 class="t-title" id="releases-title">{s.latestReleases}</h2>
+  </div>
+  <div class="rows-head rl-grid" aria-hidden="true">
+    <span>#</span>
+    <span>{s.colApp}</span>
+    <span class="c-notes">{s.colNotes}</span>
+    <span class="c-date">{s.colReleased}</span>
+    <span class="c-size"><Icon name="clock" size={16} /></span>
+  </div>
+  <ol class="rows rv-rows">
+    {
+      rows.map(({ app, release }, i) => {
+        const f = fileFor(app, release);
+        const platforms = [...new Set(release.files.map((x) => PLATFORM_LABEL[x.platform]))].join(', ');
+        return (
+          <li class="row rl-grid" style={`--n:${i}`}>
+            <a
+              class="idx"
+              href={f.url}
+              title={`${s.download} ${app.name} ${release.version}`}
+              aria-label={`${s.download} ${app.name} ${release.version}`}
+              {...(f.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}
+            >
+              <span class="off-hover num">{i + 1}</span>
+              <span class="on-hover"><Icon name="download-solid" size={16} /></span>
+            </a>
+            <div class="row-main">
+              <AppIcon app={app} size={40} />
+              <div class="rl-text">
+                <a class="row-title rl-link" href={`${localePath(lang, `/apps/${app.slug}`)}#versions`}>
+                  {app.name} <span class="num">{release.version}</span>
+                </a>
+                <p class="row-sub">{platforms}</p>
+              </div>
+            </div>
+            <span class="c-notes rl-notes">{pick(release.notes, lang)}</span>
+            <span class="c-date num">{formatDate(release.date, lang)}</span>
+            <span class="c-size num">{f.kind === 'download' ? formatSize(f.size) : '—'}</span>
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>
+
+<style>
+  .rl-grid {
+    grid-template-columns: 16px minmax(0, 4fr) minmax(0, 3fr) minmax(110px, 1fr) 72px;
+    gap: 16px;
+  }
+  .rows-head .c-size,
+  .c-size {
+    justify-self: end;
+  }
+  .rl-text {
+    min-width: 0;
+  }
+  .row-main :global(.app-icon) {
+    border-radius: 4px;
+  }
+  .idx {
+    position: relative;
+    z-index: 2;
+  }
+  /* The row opens the app page; the number stays a download link on top. */
+  .rl-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .rl-link:hover {
+    text-decoration: underline;
+  }
+  .rl-notes {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 860px) {
+    .rl-grid {
+      grid-template-columns: 16px minmax(0, 1fr) auto;
+    }
+    .c-notes,
+    .c-date {
+      display: none;
+    }
+  }
+</style>

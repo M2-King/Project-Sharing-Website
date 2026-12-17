@@ -1,100 +1,7 @@
-import { createIndicator, reduceMotion } from './motion';
+import { reduceMotion } from './motion';
+import { detectOS } from './download';
 
 // App page behaviour: pick the right download, tabs, scroll-spy, screenshots lightbox, QR.
-
-type Plat = 'windows' | 'macos' | 'ios' | 'ipados' | 'android' | 'web' | 'linux';
-interface DlFile {
-  platform: Plat;
-  arch: string;
-  url: string;
-  title: string;
-  sub: string;
-  kind: 'download' | 'link';
-}
-
-function detectOS(): Plat | null {
-  const ua = navigator.userAgent;
-  const p = (navigator as any).userAgentData?.platform || navigator.platform || '';
-  if (/android/i.test(ua)) return 'android';
-  if (/iPad/.test(ua) || (/Mac/.test(p) && navigator.maxTouchPoints > 1)) return 'ipados';
-  if (/iPhone|iPod/.test(ua)) return 'ios';
-  if (/Win/i.test(p) || /Windows/.test(ua)) return 'windows';
-  if (/Mac/i.test(p)) return 'macos';
-  if (/Linux|CrOS/i.test(p)) return 'linux';
-  return null;
-}
-
-async function isArm(): Promise<boolean> {
-  try {
-    const d = await (navigator as any).userAgentData?.getHighEntropyValues?.(['architecture']);
-    return d?.architecture === 'arm';
-  } catch {
-    return false;
-  }
-}
-
-async function pickDownload() {
-  const box = document.querySelector<HTMLElement>('[data-download]');
-  if (!box) return;
-  const files = JSON.parse(box.dataset.download!) as DlFile[];
-  const os = detectOS();
-  const fallbacks: Record<Plat, Plat[]> = {
-    windows: ['windows', 'web'],
-    macos: ['macos', 'web'],
-    ios: ['ios', 'web'],
-    ipados: ['ipados', 'ios', 'web'],
-    android: ['android', 'web'],
-    linux: ['linux', 'web'],
-    web: ['web'],
-  };
-  let match: DlFile | undefined;
-  if (os) {
-    for (const p of fallbacks[os]) {
-      const candidates = files.filter((f) => f.platform === p);
-      if (!candidates.length) continue;
-      if (candidates.length > 1 && p === 'windows') {
-        const arm = await isArm();
-        match = candidates.find((f) => (arm ? /arm/i.test(f.arch) : /x64|amd64|x86_64/i.test(f.arch))) ?? candidates[0];
-      } else {
-        match = candidates[0];
-      }
-      break;
-    }
-  }
-  const main = box.querySelector<HTMLAnchorElement>('[data-dl-main]')!;
-  const mini = document.querySelector<HTMLAnchorElement>('[data-dl-mini]');
-  const apply = (a: HTMLAnchorElement, f: DlFile) => {
-    a.href = f.url;
-    a.classList.toggle('is-link', f.kind === 'link');
-    if (f.kind === 'download') {
-      a.setAttribute('download', '');
-      a.removeAttribute('target');
-    } else {
-      a.removeAttribute('download');
-      a.target = '_blank';
-      a.rel = 'noopener';
-    }
-  };
-  if (match) {
-    apply(main, match);
-    box.querySelector('[data-dl-title]')!.textContent = match.title;
-    box.querySelector('[data-dl-sub]')!.textContent = match.sub;
-    if (mini) {
-      apply(mini, match);
-      const zh = document.documentElement.lang.startsWith('zh');
-      mini.textContent = match.kind === 'link' ? (zh ? '打开' : 'Open') : zh ? '下载' : 'Download';
-    }
-  } else if (os) {
-    const note = box.querySelector<HTMLElement>('[data-dl-note]');
-    if (note) {
-      const zh = document.documentElement.lang.startsWith('zh');
-      const app = box.dataset.app!;
-      const list = box.dataset.platforms!;
-      note.textContent = zh ? `${app} 支持 ${list}。请在该设备上打开此页面，或扫码 / 复制链接发送过去。` : `${app} runs on ${list}. Open this page there, or send it with the QR code or link.`;
-      note.hidden = false;
-    }
-  }
-}
 
 /* "Other platforms" popover: anchor it under its button on wide screens. */
 function initMenu() {
@@ -131,8 +38,6 @@ function initTabs() {
   if (!root) return;
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
-  const bar = root.querySelector<HTMLElement>('[role="tablist"]');
-  const moveInd = bar ? createIndicator(bar) : null;
   let current = -1;
   const select = (i: number, focus = false) => {
     tabs.forEach((t, k) => {
@@ -142,11 +47,10 @@ function initTabs() {
     // The new panel slides in from the side of the tab you came from.
     root.style.setProperty('--dir', current < 0 ? '0' : i > current ? '1' : '-1');
     panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
-    moveInd?.(tabs[i]);
     current = i;
     if (focus) tabs[i].focus();
   };
-  addEventListener('resize', () => current >= 0 && moveInd?.(tabs[current]));
+
   const os = detectOS();
   const order: (string | null)[] = os === 'ipados' ? ['ipados', 'ios'] : [os];
   let start = 0;
@@ -165,39 +69,6 @@ function initTabs() {
       if (e.key === 'ArrowLeft') select((i - 1 + tabs.length) % tabs.length, true);
     });
   });
-}
-
-/* Highlight the section being read in the local nav: the last one whose top has passed a line
-   35% down the screen. */
-function initSpy() {
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
-  if (!links.length) return;
-  const list = links[0].closest('ul')!;
-  const moveInd = createIndicator(list);
-  const sections = links.map((a) => document.getElementById(a.dataset.spy!)).filter(Boolean) as HTMLElement[];
-  let current: string | null = null;
-  let raf = 0;
-  const update = () => {
-    raf = 0;
-    const line = innerHeight * 0.35;
-    let id: string | null = null;
-    for (const sec of sections) if (sec.getBoundingClientRect().top <= line) id = sec.id;
-    if (id === current) return;
-    current = id;
-    links.forEach((a) => a.setAttribute('aria-current', String(a.dataset.spy === id)));
-    const active = id ? links.find((a) => a.dataset.spy === id) ?? null : null;
-    moveInd(active);
-    if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: active ? active.offsetLeft - 16 : 0, behavior: 'smooth' });
-  };
-  const queue = () => {
-    if (!raf) raf = requestAnimationFrame(update);
-  };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', () => {
-    current = null;
-    queue();
-  });
-  update();
 }
 
 /* Screenshots: arrow buttons and lightbox. */
@@ -289,9 +160,7 @@ function initShots() {
   });
 }
 
-pickDownload();
 initMenu();
 initQr();
 initTabs();
-initSpy();
 initShots();

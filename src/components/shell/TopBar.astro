@@ -1,0 +1,161 @@
+---
+import Icon from '../Icon.astro';
+import { localePath, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  altPath: string | null;
+  isHome: boolean;
+}
+const { lang, altPath, isHome } = Astro.props;
+const s = t[lang];
+const home = localePath(lang, '/');
+---
+<header class="top" style="view-transition-name: site-nav">
+  <a class="mark" href={home}>TIM KING</a>
+  <div class="center">
+    <a class:list={['home-btn', { on: isHome }]} href={home} aria-label={s.home} title={s.home}>
+      <Icon name={isHome ? 'home-fill' : 'home'} size={22} />
+    </a>
+    <button class="find" type="button" data-open-search aria-keyshortcuts="Control+K Meta+K" aria-label={s.search}>
+      <Icon name="search" size={22} />
+      <span class="find-text">{s.findPlaceholder}</span>
+      <span class="kbd" data-kbd-mod>Ctrl K</span>
+    </button>
+  </div>
+  <div class="right">
+    <a class="about" href={localePath(lang, '/about')}>{s.navAbout}</a>
+    {
+      altPath && (
+        <a class="lang-btn" href={altPath} data-set-lang={lang === 'en' ? 'zh' : 'en'} lang={lang === 'en' ? 'zh-CN' : 'en'} title={s.language}>
+          <Icon name="globe" size={16} />
+          {lang === 'en' ? '中文' : 'EN'}
+        </a>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--top-h);
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 560px) 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px 0 24px;
+    background: var(--base);
+  }
+  .mark {
+    font-weight: 900;
+    font-size: 17px;
+    letter-spacing: 0.22em;
+    white-space: nowrap;
+    width: fit-content;
+  }
+  .center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .home-btn {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--elev);
+    color: var(--text-2);
+    transition: color var(--dur-1) var(--ease), transform var(--dur-2) var(--ease-out-back);
+  }
+  .home-btn:hover {
+    color: var(--text);
+    transform: scale(1.04);
+  }
+  .home-btn.on {
+    color: var(--text);
+  }
+  .find {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 48px;
+    padding: 0 12px 0 14px;
+    border-radius: var(--r-pill);
+    background: var(--elev);
+    color: var(--text-2);
+    text-align: left;
+    box-shadow: inset 0 0 0 1px transparent;
+    transition: box-shadow var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+  }
+  .find:hover {
+    background: var(--elev-2);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+  .find-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 18px;
+  }
+  .about {
+    font-weight: 700;
+    color: var(--text-2);
+    font-size: 15px;
+    transition: color var(--dur-1) var(--ease);
+  }
+  .about:hover {
+    color: var(--text);
+  }
+  .lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: var(--r-pill);
+    background: var(--text);
+    color: #000;
+    font-size: 14px;
+    font-weight: 700;
+    transition: transform var(--dur-2) var(--ease-out-back);
+  }
+  .lang-btn:hover {
+    transform: scale(1.04);
+  }
+  @media (max-width: 900px) {
+    .top {
+      grid-template-columns: auto 1fr auto;
+      padding: 0 12px 0 16px;
+    }
+    .find-text,
+    .find .kbd,
+    .about,
+    .home-btn {
+      display: none;
+    }
+    .find {
+      flex: none;
+      width: 48px;
+      padding: 0;
+      justify-content: center;
+    }
+    .center {
+      justify-content: flex-end;
+    }
+  }
+</style>

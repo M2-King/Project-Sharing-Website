@@ -1,0 +1,198 @@
+---
+// Home header, styled like an artist page: a star-field banner, a big name, and a round button
+// that downloads the newest release for this device.
+import Sky from './Sky.astro';
+import Icon from '../Icon.astro';
+import { getApps, latestReleases, platformsOf } from '../../lib/apps';
+import { downloadData, fileSub } from '../../lib/files';
+import { appColors } from '../../lib/color';
+import { localePath, PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
+import { site } from '../../site.config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const apps = getApps();
+const newest = latestReleases(1)[0];
+const colors = await Promise.all(apps.map((a) => appColors(a)));
+const newestColor = newest ? colors[apps.indexOf(newest.app)] : null;
+const letters = [...'TIM KING'];
+---
+<section class="artist" data-intro>
+  <div class="banner">
+    <div class="wash" aria-hidden="true">
+      <span class="w w-default" style={newestColor ? `--c:${newestColor.base}` : undefined}></span>
+      {apps.map((a, i) => <span class="w" data-w={a.slug} style={`--c:${colors[i].base}`} />)}
+    </div>
+    <Sky />
+    <div class="banner-in">
+      <p class="badge reveal" style="--at:200">
+        <span class="badge-ic"><Icon name="check" size={14} /></span>
+        {s.developer}
+      </p>
+      <h1 class="t-hero name" aria-label="Tim King">
+        <span class="chars" aria-hidden="true">{letters.map((ch, i) => <span class="ch" style={`--d:${i}`}>{ch}</span>)}</span>
+      </h1>
+      <p class="stats reveal" style="--at:520">{s.statLine(apps.length, platformsOf(apps).length)}</p>
+    </div>
+  </div>
+
+  {
+    newest && (
+      <div
+        class="actions reveal"
+        style={`--at:620; --app-btn:${newestColor?.btn ?? 'var(--accent)'}`}
+        data-download={JSON.stringify(downloadData(newest.app, lang))}
+        data-app={newest.app.name}
+        data-platforms={newest.app.platforms.map((p) => PLATFORM_LABEL[p]).join(', ')}
+      >
+        <a
+          class="play"
+          href={newest.release.files[0].url}
+          data-dl-main
+          data-dl-prefix={newest.app.name}
+          aria-label={s.downloadLatest(newest.app.name, newest.release.version)}
+          title={s.downloadLatest(newest.app.name, newest.release.version)}
+        >
+          <Icon name="download-solid" size={26} />
+        </a>
+        <div class="act-text">
+          <a class="act-title u" href={localePath(lang, `/apps/${newest.app.slug}`)}>
+            {newest.app.name} {newest.release.version}
+          </a>
+          <span class="act-sub" data-dl-sub>{fileSub(newest.release.files[0])}</span>
+        </div>
+        {site.contact.github && <a class="pill" href={site.contact.github} rel="noopener">GitHub</a>}
+      </div>
+    )
+  }
+</section>
+
+<script>
+  import { playIntro } from '../../scripts/motion';
+  const el = document.querySelector<HTMLElement>('.artist[data-intro]');
+  if (el) Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))]).then(() => playIntro(el));
+
+  // The banner takes the colour of the app you point at (crossfade, opacity only).
+  const wash = document.querySelector<HTMLElement>('.artist .wash');
+  if (wash) {
+    const set = (key: string | null) => {
+      wash.querySelectorAll<HTMLElement>('.w').forEach((w) => w.classList.toggle('on', key ? w.dataset.w === key : w.classList.contains('w-default')));
+    };
+    set(null);
+    document.querySelectorAll<HTMLElement>('[data-wash-key]').forEach((card) => {
+      card.addEventListener('pointerenter', () => set(card.dataset.washKey!));
+      card.addEventListener('pointerleave', () => set(null));
+    });
+  }
+</script>
+
+<style>
+  .artist {
+    position: relative;
+    --at0: 120ms;
+  }
+  .banner {
+    position: relative;
+    height: clamp(320px, 42vh, 440px);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .banner > :global(.sky) {
+    z-index: -1;
+  }
+  .wash {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: #0b0d18;
+  }
+  .w {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background:
+      radial-gradient(70% 90% at 85% 10%, color-mix(in srgb, var(--c, #3b4a7a) 85%, transparent), transparent 70%),
+      radial-gradient(60% 80% at 10% 100%, color-mix(in srgb, var(--c, #3b4a7a) 55%, transparent), transparent 70%),
+      linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, 0.55));
+    transition: opacity 600ms var(--ease);
+  }
+  .w.on {
+    opacity: 1;
+  }
+  .banner-in {
+    position: relative;
+    padding: 0 var(--pad) 28px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .badge-ic {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+  }
+  .badge-ic :global(svg) {
+    stroke-width: 3;
+  }
+  .name {
+    font-size: clamp(56px, 9vw, 112px);
+    margin-left: -0.03em;
+    white-space: nowrap;
+  }
+  .stats {
+    margin-top: 10px;
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px var(--pad);
+    background: linear-gradient(180deg, rgba(10, 12, 24, 0.9), transparent);
+  }
+  .act-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .act-title {
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .act-sub {
+    font-size: 14px;
+    color: var(--text-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .actions .pill {
+    margin-left: auto;
+  }
+  @media (max-width: 560px) {
+    .actions .pill {
+      display: none;
+    }
+    .banner {
+      height: 300px;
+    }
+    .name {
+      font-size: clamp(48px, 15vw, 72px);
+    }
+  }
+</style>
