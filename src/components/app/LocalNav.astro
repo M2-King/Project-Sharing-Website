@@ -1,0 +1,115 @@
+---
+import AppIcon from '../AppIcon.astro';
+import type { App } from '../../lib/apps';
+import { defaultFile } from '../../lib/files';
+import { t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  app: App;
+  lang: Lang;
+  sections: { id: string; label: string }[];
+}
+const { app, lang, sections } = Astro.props;
+const s = t[lang];
+const primary = defaultFile(app);
+---
+<nav class="lnav" aria-label={app.name}>
+  <div class="container lnav-inner">
+    <a class="lnav-app" href="#top" aria-label={app.name}>
+      <AppIcon app={app} size={26} />
+      <span>{app.name}</span>
+    </a>
+    <ul class="lnav-links">
+      {
+        sections.map((sec) => (
+          <li>
+            <a href={`#${sec.id}`} data-spy={sec.id}>
+              {sec.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="btn btn--primary btn--sm lnav-dl" href={primary.url} data-dl-mini {...(primary.kind === 'download' ? { download: '' } : { target: '_blank', rel: 'noopener' })}>
+      {primary.kind === 'link' ? s.open : s.download}
+    </a>
+  </div>
+</nav>
+
+<style>
+  .lnav {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 40;
+    height: 52px;
+    background: rgba(10, 10, 11, 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .lnav-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .lnav-app {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    flex: none;
+  }
+  .lnav-links {
+    list-style: none;
+    display: flex;
+    gap: 4px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lnav-links::-webkit-scrollbar {
+    display: none;
+  }
+  .lnav-links a {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--r-pill);
+    font-size: 14px;
+    color: var(--text-2);
+    white-space: nowrap;
+    transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+  }
+  .lnav-links a:hover {
+    color: var(--text);
+  }
+  .lnav-links a[aria-current='true'] {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .lnav-dl {
+    flex: none;
+  }
+  @media (max-width: 860px) {
+    .lnav-app span {
+      display: none;
+    }
+    .lnav-inner {
+      gap: 12px;
+    }
+    .lnav-links {
+      margin-left: 0;
+      flex: 1;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+      padding-right: 20px;
+    }
+    .lnav-links a {
+      padding: 0 10px;
+    }
+  }
+</style>

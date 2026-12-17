@@ -1,0 +1,164 @@
+---
+import type { InstallSection } from '../../lib/markdown';
+import { PLATFORM_LABEL, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  intro: string;
+  sections: InstallSection[];
+}
+const { lang, intro, sections } = Astro.props;
+const s = t[lang];
+const tabs = sections.length > 1;
+---
+<section class="section app-sec" id="install" aria-labelledby="install-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="label reveal">{s.installLabel}</p>
+        <h2 class="headline reveal" id="install-title" style="--i:1">{s.installTitle}</h2>
+      </div>
+    </div>
+    {intro && <div class="prose inst-intro reveal" set:html={intro} />}
+
+    <div class="inst reveal" style="--i:2" data-install-tabs={tabs ? '' : undefined}>
+      {
+        tabs && (
+          <div class="seg" role="tablist" aria-label={s.installLabel}>
+            {sections.map((sec, i) => (
+              <button
+                type="button"
+                role="tab"
+                class="seg-btn"
+                id={`tab-${sec.id}`}
+                aria-controls={sec.id}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-platform={sec.platform ?? ''}
+              >
+                {sec.platform ? PLATFORM_LABEL[sec.platform] : sec.title}
+              </button>
+            ))}
+          </div>
+        )
+      }
+      {
+        sections.map((sec, i) => (
+          <div
+            class="inst-panel"
+            id={sec.id}
+            role={tabs ? 'tabpanel' : undefined}
+            aria-labelledby={tabs ? `tab-${sec.id}` : undefined}
+            data-panel
+            data-first={i === 0 ? '' : undefined}
+          >
+            <h3 class="title inst-title">{sec.title}</h3>
+            <div class="prose" set:html={sec.html} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .inst-intro {
+    margin-bottom: 32px;
+  }
+  .inst {
+    max-width: 860px;
+  }
+  .seg {
+    display: inline-flex;
+    max-width: 100%;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 36px;
+  }
+  .seg::-webkit-scrollbar {
+    display: none;
+  }
+  .seg-btn {
+    flex: none;
+    height: 36px;
+    padding: 0 18px;
+    border-radius: var(--r-pill);
+    font-family: var(--font-label);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    transition: color var(--dur-1) var(--ease), background-color var(--dur-2) var(--ease);
+  }
+  .seg-btn:hover {
+    color: var(--text);
+  }
+  .seg-btn[aria-selected='true'] {
+    background: var(--text);
+    color: #000;
+  }
+  .inst-panel + .inst-panel {
+    margin-top: 56px;
+  }
+  .inst-title {
+    margin-bottom: 20px;
+  }
+  /* With JS, show one platform at a time. */
+  :global(html.js) [data-install-tabs] .inst-panel {
+    margin-top: 0;
+  }
+  :global(html.js) [data-install-tabs] .inst-panel:not(.is-active) {
+    display: none;
+  }
+  :global(html.js) [data-install-tabs] .inst-panel.is-active {
+    animation: panel-in var(--dur-2) var(--ease);
+  }
+  :global(html.js) [data-install-tabs] .inst-title {
+    display: none;
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .inst :global(.prose) {
+    max-width: none;
+  }
+  .inst :global(.prose > ol) {
+    list-style: none;
+    padding: 0;
+    counter-reset: step var(--start, 0);
+  }
+  .inst :global(.prose > ol > li) {
+    counter-increment: step;
+    position: relative;
+    padding-left: 52px;
+    min-height: 32px;
+  }
+  .inst :global(.prose > ol > li + li) {
+    margin-top: 16px;
+  }
+  .inst :global(.prose > ol > li::before) {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.1em;
+    font-family: var(--font-label);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    color: var(--text-2);
+    width: 34px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+</style>

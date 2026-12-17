@@ -1,0 +1,170 @@
+---
+import Icon from './Icon.astro';
+import { getImage } from 'astro:assets';
+import { getApps, searchIndex } from '../lib/apps';
+import { localePath, t, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const data = {
+  base: localePath(lang, '/apps'),
+  empty: s.searchEmpty,
+  apps: await Promise.all(
+    searchIndex(lang).map(async (a) => {
+      const app = getApps().find((x) => x.slug === a.slug)!;
+      const img = await getImage({ src: app.iconImage, width: 80, height: 80, format: 'webp' });
+      return { ...a, icon: img.src };
+    }),
+  ),
+};
+---
+<dialog class="sheet search" id="search" aria-label={s.search}>
+  <div class="search-field">
+    <Icon name="search" size={20} />
+    <input
+      type="search"
+      id="search-input"
+      placeholder={s.searchPlaceholder}
+      autocomplete="off"
+      spellcheck="false"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="search-results"
+      aria-autocomplete="list"
+    />
+    <button class="kbd search-esc" type="button" data-close-search aria-label={s.close}>esc</button>
+  </div>
+  <ul class="search-results" id="search-results" role="listbox" aria-label={s.navApps}></ul>
+  <div class="search-foot">
+    <span class="label"><span class="kbd">↑</span><span class="kbd">↓</span> {s.searchHintNav}</span>
+    <span class="label"><span class="kbd">↵</span> {s.searchHintOpen}</span>
+    <span class="label"><span class="kbd">esc</span> {s.searchHintClose}</span>
+  </div>
+  <script type="application/json" id="search-data" set:html={JSON.stringify(data)} />
+</dialog>
+
+<style is:global>
+  .search {
+    width: min(640px, calc(100vw - 24px));
+    max-height: min(560px, 70vh);
+    margin: 14vh auto auto;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+  }
+  .search[open] {
+    display: flex;
+  }
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 18px 0 22px;
+    height: 64px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-2);
+  }
+  .search-field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: none;
+    border: 0;
+    outline: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+  }
+  .search-field input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .search-field input::placeholder {
+    color: var(--text-3);
+  }
+  .search-field input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .search-esc {
+    cursor: pointer;
+    text-transform: lowercase;
+  }
+  .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .search-results a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+  .search-results [aria-selected='true'] a {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .search-results img {
+    width: 40px;
+    height: 40px;
+    border-radius: 22.5%;
+    flex: none;
+  }
+  .search-results .sr-name {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .search-results .sr-tag {
+    font-size: 14px;
+    color: var(--text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .search-results .sr-text {
+    min-width: 0;
+    flex: 1;
+  }
+  .search-results .sr-ver {
+    margin-left: auto;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+  .search-results .sr-empty {
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--text-2);
+  }
+  .search-foot {
+    display: flex;
+    gap: 20px;
+    padding: 12px 22px;
+    border-top: 1px solid var(--line);
+  }
+  .search-foot .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+  }
+  .search-foot .kbd {
+    min-width: 18px;
+    height: 18px;
+    font-size: 11px;
+  }
+  @media (max-width: 640px) {
+    .search {
+      margin-top: 10px;
+      max-height: 76vh;
+    }
+    .search-foot {
+      display: none;
+    }
+  }
+</style>

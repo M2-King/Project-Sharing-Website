@@ -1,0 +1,123 @@
+---
+import type { ChangelogEntry } from '../../lib/markdown';
+import { formatDate, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  intro: string;
+  entries: ChangelogEntry[];
+  latestVersion: string;
+}
+const { lang, intro, entries, latestVersion } = Astro.props;
+const s = t[lang];
+const SHOWN = 6;
+const first = entries.slice(0, SHOWN);
+const rest = entries.slice(SHOWN);
+const more = lang === 'zh' ? `显示更早的 ${rest.length} 个版本` : `Show ${rest.length} older ${rest.length === 1 ? 'version' : 'versions'}`;
+---
+<section class="section app-sec" id="changelog" aria-labelledby="changelog-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="label reveal">{s.changelogLabel}</p>
+        <h2 class="headline reveal" id="changelog-title" style="--i:1">{s.changelogTitle}</h2>
+      </div>
+    </div>
+    {intro && <div class="prose reveal" set:html={intro} />}
+    <ol class="tl">
+      {
+        first.map((e) => (
+          <li class="tl-item reveal">
+            <div class="tl-head">
+              <p class="tl-ver num">{e.version}</p>
+              <p class="label tl-date">
+                {e.date ? formatDate(e.date, lang) : ''}
+                {e.version === latestVersion && <span class="badge badge--stable tl-badge">{s.latest}</span>}
+              </p>
+            </div>
+            <div class="prose tl-body" set:html={e.html} />
+          </li>
+        ))
+      }
+    </ol>
+    {
+      rest.length > 0 && (
+        <details class="tl-more">
+          <summary class="btn btn--ghost btn--sm">{more}</summary>
+          <ol class="tl">
+            {rest.map((e) => (
+              <li class="tl-item">
+                <div class="tl-head">
+                  <p class="tl-ver num">{e.version}</p>
+                  <p class="label tl-date">{e.date ? formatDate(e.date, lang) : ''}</p>
+                </div>
+                <div class="prose tl-body" set:html={e.html} />
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .tl {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+  .tl-item {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 24px clamp(24px, 5vw, 72px);
+    padding: 32px 0;
+    border-top: 1px solid var(--line);
+  }
+  .tl-item:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .tl-ver {
+    font-size: clamp(30px, 3vw, 40px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .tl-date {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .tl-badge {
+    height: 22px;
+    font-size: 10px;
+  }
+  .tl-body {
+    padding-top: 4px;
+  }
+  .tl-more {
+    margin-top: 24px;
+  }
+  .tl-more summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .tl-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .tl-more[open] summary {
+    margin-bottom: 8px;
+  }
+  .tl-more .tl-item:first-child {
+    border-top: 0;
+  }
+  @media (max-width: 760px) {
+    .tl-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      padding: 28px 0;
+    }
+  }
+</style>

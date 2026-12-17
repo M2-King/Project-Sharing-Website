@@ -1,0 +1,205 @@
+{
+  "$schema": "../../app.schema.json",
+  "name": "Sample App",
+  "tagline": {
+    "en": "A template that shows every part of an app page.",
+    "zh": "展示应用页面每个部分的模板。"
+  },
+  "description": {
+    "en": "Use this folder as a starting point: every field, file and section an app can have.",
+    "zh": "以这个文件夹为起点：应用可以拥有的每个字段、文件和板块。"
+  },
+  "icon": "icon.png",
+  "platforms": [
+    "windows",
+    "macos",
+    "ios",
+    "ipados",
+    "android",
+    "web"
+  ],
+  "status": "beta",
+  "order": 90,
+  "template": true,
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/M2-King"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "01-dashboard.png",
+      "caption": {
+        "en": "Dashboard on a desktop",
+        "zh": "桌面端仪表盘"
+      }
+    },
+    {
+      "file": "02-phone-library.png",
+      "caption": {
+        "en": "Library on iPhone",
+        "zh": "iPhone 上的资料库"
+      }
+    },
+    {
+      "file": "03-reports.png",
+      "caption": {
+        "en": "Reports",
+        "zh": "报告"
+      }
+    },
+    {
+      "file": "04-phone-today.png",
+      "caption": {
+        "en": "Today view",
+        "zh": "今日视图"
+      }
+    }
+  ],
+  "releases": [
+    {
+      "version": "2.0.0-beta.2",
+      "date": "2026-12-12",
+      "notes": {
+        "en": "New dashboard, faster sync.",
+        "zh": "全新仪表盘，同步更快。"
+      },
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "SampleSetup-2.0.0-beta.2-x64.exe",
+          "url": "https://dl.timking.org/sample/2.0.0-beta.2/SampleSetup-2.0.0-beta.2-x64.exe",
+          "size": 48213504,
+          "sha256": "f6ea0ee8829ec0d60e4b9a159e47924ef2c312bde3eb1f70749ac8e24ba809a8"
+        },
+        {
+          "platform": "windows",
+          "arch": "arm64",
+          "label": "SampleSetup-2.0.0-beta.2-arm64.exe",
+          "url": "https://dl.timking.org/sample/2.0.0-beta.2/SampleSetup-2.0.0-beta.2-arm64.exe",
+          "size": 46137344,
+          "sha256": "2bb3822dc5a949dabfab973685a72f0aabdd66b033fd153a9e1ea81cdb95db31"
+        },
+        {
+          "platform": "macos",
+          "arch": "universal",
+          "label": "Sample-2.0.0-beta.2.dmg",
+          "url": "https://dl.timking.org/sample/2.0.0-beta.2/Sample-2.0.0-beta.2.dmg",
+          "size": 61865984,
+          "sha256": "5da9ca5ffa0ed0b88b851ffe2ceadf141467f81cbd4fac3b01e18fb0ce9bab2c"
+        },
+        {
+          "platform": "ios",
+          "label": "Sample-2.0.0-beta.2.ipa",
+          "url": "https://dl.timking.org/sample/2.0.0-beta.2/Sample-2.0.0-beta.2.ipa",
+          "size": 23068672,
+          "sha256": "95e697d3f8fc62d758f514a2ac0b01f14abe0c528a4eaba7b44d575f632529d3"
+        },
+        {
+          "platform": "ipados",
+          "label": "Sample-2.0.0-beta.2-iPad.ipa",
+          "url": "https://dl.timking.org/sample/2.0.0-beta.2/Sample-2.0.0-beta.2-iPad.ipa",
+          "size": 23592960,
+          "sha256": "9d21743d2eae2ec8b4dc540544f9f36ed46d32f73b728b6db7b2ac395701661e"
+        },
+        {
+          "platform": "android",
+          "arch": "arm64",
+          "label": "Sample-2.0.0-beta.2.apk",
+          "url": "https://dl.timking.org/sample/2.0.0-beta.2/Sample-2.0.0-beta.2.apk",
+          "size": 31457280,
+          "sha256": "0c346281b37318827c8490a6f8e4466397d11e2f75d1c31017e3a1e4695430c0"
+        },
+        {
+          "platform": "web",
+          "label": "Web app",
+          "url": "https://example.com/sample-web",
+          "kind": "link"
+        }
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-10-03",
+      "notes": {
+        "en": "Widgets and a dark icon.",
+        "zh": "小组件和深色图标。"
+      },
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "SampleSetup-1.2.0-x64.exe",
+          "url": "https://dl.timking.org/sample/1.2.0/SampleSetup-1.2.0-x64.exe",
+          "size": 45088768,
+          "sha256": "8d67e5560f5e1e52645298ba564b42ab4fdf2d4678a3945df37315d98dd6d2e5"
+        },
+        {
+          "platform": "macos",
+          "arch": "universal",
+          "label": "Sample-1.2.0.dmg",
+          "url": "https://dl.timking.org/sample/1.2.0/Sample-1.2.0.dmg",
+          "size": 59768832,
+          "sha256": "6ef8176834b101f971ef93e0023939ed48798641196740fa89f8b153c5040664"
+        },
+        {
+          "platform": "ios",
+          "label": "Sample-1.2.0.ipa",
+          "url": "https://dl.timking.org/sample/1.2.0/Sample-1.2.0.ipa",
+          "size": 22020096,
+          "sha256": "8c64012ef6dce0b9d165fcc9d2340b8f50f616d05be783da12b2a54b41e30c07"
+        },
+        {
+          "platform": "android",
+          "arch": "arm64",
+          "label": "Sample-1.2.0.apk",
+          "url": "https://dl.timking.org/sample/1.2.0/Sample-1.2.0.apk",
+          "size": 30408704,
+          "sha256": "8c72b62256044d997a1b9efd45b71c06b72f30758154389075100f5b7d13a6ba"
+        }
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-07-21",
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "SampleSetup-1.1.0-x64.exe",
+          "url": "https://dl.timking.org/sample/1.1.0/SampleSetup-1.1.0-x64.exe",
+          "size": 44040192,
+          "sha256": "ab9d5395da976f856f1050aaeb560e6ba1b1fe8ae8c256f2c19855b06287fd26"
+        },
+        {
+          "platform": "macos",
+          "arch": "universal",
+          "label": "Sample-1.1.0.dmg",
+          "url": "https://dl.timking.org/sample/1.1.0/Sample-1.1.0.dmg",
+          "size": 58720256,
+          "sha256": "f68159d129f651d35042d105ed6e15c6faccded30b9169197b237908e323b6be"
+        }
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-05-02",
+      "notes": {
+        "en": "First release.",
+        "zh": "首个版本。"
+      },
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "SampleSetup-1.0.0-x64.exe",
+          "url": "https://dl.timking.org/sample/1.0.0/SampleSetup-1.0.0-x64.exe",
+          "size": 41943040,
+          "sha256": "8699e8384b58c341aac36a49959ac79d48389d00de9471126592b1fd4448ffc3"
+        }
+      ]
+    }
+  ]
+}

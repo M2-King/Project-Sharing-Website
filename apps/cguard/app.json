@@ -1,0 +1,37 @@
+{
+  "$schema": "../../app.schema.json",
+  "name": "C Guard",
+  "tagline": {
+    "en": "Keeps drive C from filling up.",
+    "zh": "让 C 盘不再爆满。"
+  },
+  "description": {
+    "en": "C Guard cleans safe junk by itself, shows what is using space, and moves big folders to another drive without breaking anything.",
+    "zh": "C Guard 自动清理安全的垃圾文件，告诉你空间被谁占用，并把大文件夹搬到其他磁盘，而且不会弄坏任何东西。"
+  },
+  "icon": "icon.png",
+  "accent": "#1673D6",
+  "platforms": ["windows"],
+  "status": "stable",
+  "order": 10,
+  "releases": [
+    {
+      "version": "1.6.1",
+      "date": "2026-12-17",
+      "notes": {
+        "en": "Updates now come from this site. The built-in updater is gone.",
+        "zh": "更新改为从本站下载，移除了内置更新器。"
+      },
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "CGuardSetup.zip",
+          "url": "https://dl.timking.org/cguard/1.6.1/CGuardSetup.zip",
+          "size": 2457600,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    }
+  ]
+}

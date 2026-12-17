@@ -1,0 +1,202 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Icon from '../Icon.astro';
+import type { App } from '../../lib/apps';
+import { pick, t, type Lang } from '../../lib/i18n';
+
+interface Props {
+  app: App;
+  lang: Lang;
+}
+const { app, lang } = Astro.props;
+const s = t[lang];
+const HEIGHT = 520;
+const shots = await Promise.all(
+  app.screenshotList.map(async (shot) => {
+    const large = await getImage({ src: shot.image, width: Math.min(shot.image.width, 2400), format: 'webp' });
+    const ratio = shot.image.width / shot.image.height;
+    return { ...shot, large: large.src, ratio, caption: pick(shot.caption, lang) };
+  }),
+);
+---
+<section class="section app-sec" id="screenshots" aria-labelledby="shots-title">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="label reveal">{s.screenshotsLabel}</p>
+        <h2 class="headline reveal" id="shots-title" style="--i:1">{s.screenshotsTitle}</h2>
+      </div>
+      <div class="shots-nav reveal" style="--i:2">
+        <button class="btn btn--ghost btn--icon" type="button" data-shots-prev aria-label={s.previous}><Icon name="chevron-left" size={20} /></button>
+        <button class="btn btn--ghost btn--icon" type="button" data-shots-next aria-label={s.next}><Icon name="chevron-right" size={20} /></button>
+      </div>
+    </div>
+  </div>
+  <div class="shots-wrap" data-shots>
+    <ul class="shots">
+      {
+        shots.map((shot, i) => (
+          <li class="reveal" style={`--i:${i}; --ratio:${shot.ratio}`}>
+            <figure>
+              <button type="button" class="shot" data-lightbox={i} data-src={shot.large} data-caption={shot.caption} aria-label={shot.caption || `${app.name} ${i + 1}`}>
+                <Image
+                  src={shot.image}
+                  alt={shot.caption || `${app.name} screenshot ${i + 1}`}
+                  height={HEIGHT}
+                  densities={[1, 2]}
+                  format="webp"
+                  loading="lazy"
+                />
+              </button>
+              {shot.caption && <figcaption class="label">{shot.caption}</figcaption>}
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <dialog class="lightbox" data-lightbox-dialog aria-label={s.screenshotsLabel}>
+    <div class="lb-top">
+      <span class="label lb-count num" data-lb-count></span>
+      <button class="btn btn--ghost btn--icon btn--sm" type="button" data-lb-close aria-label={s.close}><Icon name="close" size={18} /></button>
+    </div>
+    <div class="lb-stage" data-lb-stage>
+      <img data-lb-img alt="" />
+    </div>
+    <div class="lb-bottom">
+      <button class="btn btn--ghost btn--icon" type="button" data-lb-prev aria-label={s.previous}><Icon name="chevron-left" size={20} /></button>
+      <p class="label lb-caption" data-lb-caption></p>
+      <button class="btn btn--ghost btn--icon" type="button" data-lb-next aria-label={s.next}><Icon name="chevron-right" size={20} /></button>
+    </div>
+  </dialog>
+</section>
+
+<style>
+  .shots-nav {
+    display: flex;
+    gap: 8px;
+  }
+  .shots-wrap {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .shots-wrap::-webkit-scrollbar {
+    display: none;
+  }
+  .shots {
+    list-style: none;
+    margin-block: 0;
+    display: flex;
+    gap: 20px;
+    padding-block: 4px 12px;
+    width: max-content;
+    margin: 0;
+    padding-inline: max(var(--gutter), calc((100vw - var(--container)) / 2));
+  }
+  .shots > li {
+    scroll-snap-align: start;
+    scroll-margin-inline: max(var(--gutter), calc((100vw - var(--container)) / 2));
+    flex: none;
+  }
+  .shots figure {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .shot {
+    display: block;
+    height: clamp(300px, 44vw, 520px);
+    aspect-ratio: var(--ratio);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    position: relative;
+    background: var(--surface);
+    cursor: zoom-in;
+  }
+  .shot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .shot :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-3) var(--ease);
+  }
+  @media (hover: hover) {
+    .shot:hover :global(img) {
+      transform: scale(1.025);
+    }
+  }
+
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.9);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+    color: var(--text);
+    display: none;
+    flex-direction: column;
+    opacity: 0;
+    transition: opacity 300ms var(--ease), overlay 300ms allow-discrete, display 300ms allow-discrete;
+  }
+  .lightbox[open] {
+    display: flex;
+    opacity: 1;
+  }
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+    }
+  }
+  .lightbox::backdrop {
+    background: transparent;
+  }
+  .lb-top,
+  .lb-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px max(16px, env(safe-area-inset-left));
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
+  .lb-bottom {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .lb-stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding: 0 16px;
+    touch-action: pan-y;
+  }
+  .lb-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: var(--r-md);
+    object-fit: contain;
+    transition: opacity 260ms var(--ease), transform 420ms var(--ease);
+  }
+  .lb-stage img.is-swapping {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  .lb-caption {
+    text-align: center;
+    color: var(--text);
+  }
+</style>

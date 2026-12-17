@@ -1,0 +1,15 @@
+---
+import { PLATFORM_LABEL } from '../lib/i18n';
+import type { Platform } from '../lib/schema';
+interface Props {
+  platforms: Platform[];
+  max?: number;
+}
+const { platforms, max = 99 } = Astro.props;
+const shown = platforms.slice(0, max);
+const more = platforms.length - shown.length;
+---
+<ul class="chips">
+  {shown.map((p) => <li class="chip">{PLATFORM_LABEL[p]}</li>)}
+  {more > 0 && <li class="chip" title={platforms.slice(max).map((p) => PLATFORM_LABEL[p]).join(', ')}>+{more}</li>}
+</ul>

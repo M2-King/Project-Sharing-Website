@@ -1,0 +1,186 @@
+---
+import Icon from './Icon.astro';
+import { localePath, t, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  altPath: string | null;
+}
+const { lang, altPath } = Astro.props;
+const s = t[lang];
+const home = localePath(lang, '/');
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isAbout = /\/about$/.test(current);
+---
+<header class="nav" style="view-transition-name: site-nav">
+  <div class="nav-inner container">
+    <a class="brand" href={home} aria-label={`${s.brand} — ${s.navApps}`}>
+      <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+        <circle cx="11" cy="11" r="3.2" fill="currentColor" />
+        <ellipse cx="11" cy="11" rx="9.6" ry="4.2" transform="rotate(-24 11 11)" fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2" />
+      </svg>
+      <span class="brand-word">TIM KING</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main">
+      <a class="nav-link label" href={`${home}#apps`}>{s.navApps}</a>
+      <a class="nav-link label" href={localePath(lang, '/about')} aria-current={isAbout ? 'page' : undefined}>{s.navAbout}</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="search-btn" type="button" data-open-search aria-label={s.search} aria-keyshortcuts="Control+K Meta+K">
+        <Icon name="search" size={17} />
+        <span class="search-btn-text">{s.search}</span>
+        <span class="kbd search-kbd" data-kbd-mod>Ctrl K</span>
+      </button>
+      {
+        altPath && (
+          <div class="lang" role="group" aria-label={s.language}>
+            <a class:list={['lang-opt', { on: lang === 'en' }]} href={lang === 'en' ? undefined : altPath} data-set-lang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+            <a class:list={['lang-opt', { on: lang === 'zh' }]} href={lang === 'zh' ? undefined : altPath} data-set-lang="zh" lang="zh-CN" aria-current={lang === 'zh' ? 'true' : undefined}>中文</a>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--nav-h);
+    background: rgba(0, 0, 0, 0.66);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+  }
+  .brand-mark {
+    transition: transform var(--dur-3) var(--ease);
+  }
+  .brand:hover .brand-mark {
+    transform: rotate(-30deg);
+  }
+  .brand-word {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.32em;
+    margin-right: -0.32em;
+  }
+  .nav-links {
+    display: flex;
+    gap: 26px;
+    margin-left: 18px;
+  }
+  .nav-link {
+    color: var(--text-2);
+    transition: color var(--dur-1) var(--ease);
+    padding-block: 8px;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    color: var(--text);
+  }
+  .nav-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 8px 0 12px;
+    border-radius: var(--r-pill);
+    color: var(--text-2);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 14px;
+    transition: color var(--dur-1) var(--ease);
+  }
+  .search-btn:hover {
+    color: var(--text);
+  }
+  .search-btn-text {
+    min-width: 90px;
+    text-align: left;
+  }
+  .search-kbd {
+    font-size: 11px;
+    height: 20px;
+  }
+  .lang {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--r-pill);
+    box-shadow: inset 0 0 0 1px var(--line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .lang-opt {
+    display: inline-grid;
+    place-items: center;
+    height: 28px;
+    min-width: 40px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    font-family: var(--font-label);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--text-2);
+    transition: color var(--dur-1) var(--ease);
+  }
+  .lang-opt:not(.on):hover {
+    color: var(--text);
+  }
+  .lang-opt.on {
+    background: var(--text);
+    color: #000;
+  }
+  @media (max-width: 720px) {
+    .nav-inner {
+      gap: 14px;
+    }
+    .nav-links {
+      margin-left: 6px;
+      gap: 18px;
+    }
+    .nav-links a:first-child {
+      display: none;
+    }
+    .search-btn {
+      width: 34px;
+      padding: 0;
+      justify-content: center;
+    }
+    .search-btn-text,
+    .search-kbd {
+      display: none;
+    }
+    .brand-word {
+      font-size: 13px;
+      letter-spacing: 0.26em;
+    }
+  }
+  @media (max-width: 380px) {
+    .brand-word {
+      display: none;
+    }
+  }
+</style>

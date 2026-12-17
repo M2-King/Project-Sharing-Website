@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import type { App } from '../lib/apps';
+
+interface Props {
+  app: App;
+  size: number;
+  class?: string;
+  /** Morph between pages with the View Transitions API. */
+  transition?: boolean;
+  eager?: boolean;
+}
+const { app, size, class: cls, transition = false, eager = false } = Astro.props;
+---
+<span
+  class:list={['app-icon', cls]}
+  style={`width:${size}px;height:${size}px;${transition ? `view-transition-name:icon-${app.slug};` : ''}`}
+>
+  <Image
+    src={app.iconImage}
+    alt=""
+    width={size}
+    height={size}
+    densities={[1, 2, 3].filter((d) => size * d <= 1024)}
+    format="webp"
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+</span>

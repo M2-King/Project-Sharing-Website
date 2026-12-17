@@ -1,0 +1,31 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+
+/** Reload the dev server page when anything in apps/ or blocks/ changes. */
+const watchContent = {
+  name: 'watch-app-content',
+  configureServer(server) {
+    server.watcher.add(['apps/**', 'blocks/**']);
+    const reload = (file) => {
+      if (/[\\/](apps|blocks)[\\/]/.test(file)) server.ws.send({ type: 'full-reload' });
+    };
+    server.watcher.on('change', reload);
+    server.watcher.on('add', reload);
+    server.watcher.on('unlink', reload);
+  },
+};
+
+export default defineConfig({
+  site: 'https://timking.org',
+  trailingSlash: 'never',
+  build: { format: 'file' },
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale: 'en', locales: { en: 'en', zh: 'zh-CN' } },
+      filter: (page) => !page.includes('/404'),
+    }),
+  ],
+  vite: { plugins: [watchContent] },
+});

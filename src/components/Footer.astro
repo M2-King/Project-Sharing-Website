@@ -1,0 +1,73 @@
+---
+import { localePath, t, type Lang } from '../lib/i18n';
+import { site } from '../site.config';
+
+interface Props {
+  lang: Lang;
+  altPath: string | null;
+}
+const { lang, altPath } = Astro.props;
+const s = t[lang];
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <a class="footer-brand" href={localePath(lang, '/')}>TIM KING</a>
+      <p class="muted">{s.footerNote}</p>
+    </div>
+    <hr class="hairline" />
+    <div class="footer-bottom">
+      <span class="label">© {year} {site.owner}</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a class="label" href={`${localePath(lang, '/')}#apps`}>{s.navApps}</a>
+        <a class="label" href={localePath(lang, '/about')}>{s.navAbout}</a>
+        {site.contact.github && <a class="label" href={site.contact.github} rel="noopener">GitHub</a>}
+        {altPath && <a class="label" href={altPath} data-set-lang={lang === 'en' ? 'zh' : 'en'} lang={lang === 'en' ? 'zh-CN' : 'en'}>{lang === 'en' ? '中文' : 'English'}</a>}
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: var(--section-gap);
+    padding-block: 56px 40px;
+    padding-bottom: max(40px, env(safe-area-inset-bottom));
+  }
+  .footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: 28px;
+  }
+  .footer-brand {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.32em;
+  }
+  .footer-top p {
+    font-size: 15px;
+  }
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding-top: 22px;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+  .footer-links a {
+    transition: color var(--dur-1) var(--ease);
+  }
+  .footer-links a:hover {
+    color: var(--text);
+  }
+</style>

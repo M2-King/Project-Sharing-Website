@@ -1,0 +1,10 @@
+---
+import AppPage from '../../views/AppPage.astro';
+import { getApps, type App } from '../../lib/apps';
+
+export function getStaticPaths() {
+  return getApps({ includeHidden: true }).map((app) => ({ params: { slug: app.slug }, props: { app } }));
+}
+const { app } = Astro.props as { app: App };
+---
+<AppPage app={app} lang="en" />
