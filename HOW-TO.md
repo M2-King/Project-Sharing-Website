@@ -210,12 +210,17 @@ dashboard too if you want it gone.
 ### Feedback (Bark)
 
 The **Feedback** button on the site sends friends' messages to your phone with
-[Bark](https://bark.day.app). The Bark key is stored in Cloudflare, not in this project:
+[Bark](https://bark.day.app). The Bark key is stored in Cloudflare, not in this project. To set or
+change it, run this in the project folder and paste the key when asked:
 
-1. Cloudflare › **Workers & Pages** › **timking** › **Settings** › **Variables and Secrets** › **Add**.
-2. Type **Secret**, name `BARK_KEY`, value: your key (the part after `https://api.day.app/` in the
-   Bark app). For several devices, put all keys separated by commas: `iphoneKey,ipadKey`.
-3. Save. Messages arrive right away; nothing needs to be rebuilt.
+```bash
+npx wrangler secret put BARK_KEY
+```
+
+For several devices (iPhone and iPad), paste all keys separated by commas: `iphoneKey,ipadKey`.
+It takes effect right away. Check it at https://timking.org/api/status: it should say
+`"feedback":"on (2 devices)"`. (Don't use the **Build** variables in the dashboard: those only exist
+while the site is being built.)
 
 Each visitor can send at most 5 messages a minute. The code is in `worker/index.ts`.
 

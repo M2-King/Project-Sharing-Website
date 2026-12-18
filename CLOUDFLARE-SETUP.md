@@ -145,12 +145,18 @@ Now make **www** forward to the main address, so there is only one:
 
 ## Step 5. Feedback to your phone with Bark (2 minutes)
 
-1. Open the Worker **timking** › **Settings** › **Variables and Secrets** › **Add**.
-2. Type: **Secret**. Name: `BARK_KEY`. Value: your Bark key, the part after `https://api.day.app/`
-   in the Bark app. For iPhone and iPad, put both keys separated by a comma: `iphoneKey,ipadKey`.
-3. Click **Save** (or **Deploy**).
-4. On timking.org, click **反馈 / Feedback** at the bottom of a page and send a test. It should
-   arrive on every device within seconds.
+1. In PowerShell, in the project folder, run:
+
+   ```bash
+   npx wrangler secret put BARK_KEY
+   ```
+
+2. When it asks for the value, paste your Bark key (the part after `https://api.day.app/` in the
+   Bark app) and press Enter. For iPhone and iPad, paste both keys separated by a comma.
+3. Open https://timking.org/api/status. It should say `"feedback":"on (…)"`.
+4. On timking.org, click **反馈 / Feedback** at the bottom of a page and send a test.
+
+Don't put the key under **Settings › Build** in the dashboard: build variables never reach the live site.
 
 ---
 
