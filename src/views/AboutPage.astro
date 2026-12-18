@@ -47,23 +47,18 @@ if (site.contact.email) contact.push({ href: `mailto:${site.contact.email}`, lab
         <p class="abh-sig reveal" style="--at:650" aria-hidden="true">Tim King</p>
       </div>
       {doc?.intro && <div class="abh-lead reveal" style="--at:800" set:html={doc.intro} />}
-      {
-        contact.length > 0 && (
-          <div class="abh-contact reveal" style="--at:950">
-            {contact.map((c) => (
-              <a
-                class="pill pill--white"
-                href={c.href}
-                target={c.external ? '_blank' : undefined}
-                rel={c.external ? 'noopener noreferrer' : undefined}
-              >
-                <Icon name={c.icon} size={18} />
-                {c.label}
-              </a>
-            ))}
-          </div>
-        )
-      }
+      <div class="abh-contact reveal" style="--at:950">
+        <button class="pill pill--white" type="button" data-open-feedback>
+          <Icon name="arrow-up-right" size={18} />
+          {s.feedbackTitle}
+        </button>
+        {contact.map((c) => (
+          <a class="pill" href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener noreferrer' : undefined}>
+            <Icon name={c.icon} size={18} />
+            {c.label}
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 

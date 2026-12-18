@@ -5,6 +5,7 @@ import SideIndex from '../components/hz/SideIndex.astro';
 import BigTitle from '../components/hz/BigTitle.astro';
 import AppIcon from '../components/AppIcon.astro';
 import FileList from '../components/app/FileList.astro';
+import Icon from '../components/Icon.astro';
 import Overview from '../components/app/Overview.astro';
 import Install from '../components/app/Install.astro';
 import Changelog from '../components/app/Changelog.astro';
@@ -55,6 +56,18 @@ const pageUrl = new URL(localePath(lang, path), site.url).href;
       {docs.install && (docs.install.sections.length > 0 || docs.install.intro) && <Install lang={lang} intro={docs.install.intro} sections={docs.install.sections} />}
       {docs.changelog && docs.changelog.entries.length > 0 && <Changelog lang={lang} intro={docs.changelog.intro} entries={docs.changelog.entries} latestVersion={app.latest.version} />}
       <FileList app={app} lang={lang} />
+      <section class="sec report reveal" aria-labelledby="report-title">
+        <div class="report-card">
+          <div>
+            <h2 class="report-title" id="report-title">{s.reportTitle}</h2>
+            <p class="report-text">{s.reportText}</p>
+          </div>
+          <button class="pill pill--white" type="button" data-open-feedback data-feedback-app={app.name}>
+            <Icon name="arrow-up-right" size={16} />
+            {s.feedbackTitle}
+          </button>
+        </div>
+      </section>
       {
         more.length > 0 && (
           <section class="sec" aria-labelledby="more-title">
@@ -84,6 +97,26 @@ const pageUrl = new URL(localePath(lang, path), site.url).href;
 </Base>
 
 <style>
+  .report-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: clamp(22px, 3vw, 32px);
+    border-radius: var(--r-card);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--app-base) 55%, transparent), color-mix(in srgb, var(--app-base2) 35%, transparent));
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .report-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .report-text {
+    margin-top: 6px;
+    color: var(--text-2);
+  }
   .template-note {
     padding-top: 24px;
     font-size: 14px;

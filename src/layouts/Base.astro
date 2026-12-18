@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/hz/Header.astro';
 import SiteFooter from '../components/hz/SiteFooter.astro';
 import SearchDialog from '../components/SearchDialog.astro';
+import FeedbackDialog from '../components/FeedbackDialog.astro';
 import { HTML_LANG, localePath, t, type Lang } from '../lib/i18n';
 import { site } from '../site.config';
 
@@ -91,6 +92,7 @@ const altPath = path !== null ? localePath(altLang, path) : null;
     </main>
     <SiteFooter lang={lang} altPath={altPath} />
     <SearchDialog lang={lang} />
+    <FeedbackDialog lang={lang} />
     <script>
       import '../scripts/site';
     </script>

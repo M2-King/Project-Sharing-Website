@@ -16,4 +16,4 @@ Nothing gets deleted. If a new version causes a problem, scroll to **All version
 
 ## Found a bug?
 
-Tell me, or open an issue on GitHub. Saying which version and which device you use helps a lot.
+Press **Feedback** at the bottom of any page, or **Send feedback** on the app's page. It reaches my phone right away. Saying which version and which device you use helps a lot.

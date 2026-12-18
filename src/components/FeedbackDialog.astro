@@ -1,0 +1,245 @@
+---
+// "Send feedback" form. Any element with data-open-feedback opens it (data-feedback-app picks the app).
+// Messages go to /api/feedback (worker/index.ts), which pushes them to Bark on Tim's phone.
+import Icon from './Icon.astro';
+import { getApps } from '../lib/apps';
+import { t, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const apps = getApps();
+const text = {
+  sending: s.feedbackSending,
+  sent: s.feedbackSent,
+  error: s.feedbackError,
+  tooMany: s.feedbackTooMany,
+  off: s.feedbackOff,
+  short: s.feedbackShort,
+};
+---
+<dialog class="sheet fb" id="feedback" aria-labelledby="fb-title">
+  <form class="fb-form" novalidate>
+    <div class="fb-head">
+      <h2 class="fb-title" id="fb-title">{s.feedbackTitle}</h2>
+      <button class="ibtn fb-x" type="button" data-close-feedback aria-label={s.close}>
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+    <p class="fb-intro">{s.feedbackIntro}</p>
+
+    <label class="fb-field">
+      <span class="eyebrow">{s.feedbackApp}</span>
+      <select name="app">
+        <option value="">{s.feedbackGeneral}</option>
+        {apps.map((a) => <option value={a.name}>{a.name}</option>)}
+      </select>
+    </label>
+    <label class="fb-field">
+      <span class="eyebrow">{s.feedbackMessage}</span>
+      <textarea name="message" rows="5" maxlength="2000" required placeholder={s.feedbackMessagePh}></textarea>
+    </label>
+    <label class="fb-field">
+      <span class="eyebrow">{s.feedbackContact}</span>
+      <input name="contact" type="text" maxlength="200" autocomplete="name" placeholder={s.feedbackContactPh} />
+    </label>
+    <!-- Left empty by people; bots that fill every field are ignored. -->
+    <div class="fb-trap" aria-hidden="true">
+      <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+    </div>
+
+    <div class="fb-foot">
+      <p class="fb-status" role="status" aria-live="polite"></p>
+      <button class="pill pill--white" type="submit" data-fb-send>
+        <Icon name="arrow-up-right" size={16} />
+        <span>{s.feedbackSend}</span>
+      </button>
+    </div>
+  </form>
+  <script type="application/json" id="fb-text" set:html={JSON.stringify(text)} />
+</dialog>
+
+<script>
+  const dialog = document.getElementById('feedback') as HTMLDialogElement | null;
+  const form = dialog?.querySelector('form');
+  if (dialog && form) {
+    const text = JSON.parse(document.getElementById('fb-text')?.textContent || '{}') as Record<string, string>;
+    const status = form.querySelector<HTMLElement>('.fb-status')!;
+    const send = form.querySelector<HTMLButtonElement>('[data-fb-send]')!;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+    let openedAt = 0;
+    let closeTimer = 0;
+
+    const say = (msg: string, kind: '' | 'ok' | 'err' = '') => {
+      status.textContent = msg;
+      status.dataset.kind = kind;
+    };
+    const open = (app?: string) => {
+      clearTimeout(closeTimer);
+      field('app').value = app && [...(field('app') as HTMLSelectElement).options].some((o) => o.value === app) ? app : '';
+      say('');
+      send.disabled = false;
+      openedAt = Date.now();
+      dialog.showModal();
+      field('message').focus();
+    };
+
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-open-feedback]');
+      if (trigger) {
+        e.preventDefault();
+        open(trigger.dataset.feedbackApp);
+      }
+    });
+    dialog.querySelectorAll('[data-close-feedback]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    // Click on the dimmed backdrop closes it.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const message = field('message').value.trim();
+      if (message.length < 2) {
+        say(text.short, 'err');
+        field('message').focus();
+        return;
+      }
+      send.disabled = true;
+      say(text.sending);
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            app: field('app').value,
+            message,
+            contact: field('contact').value.trim(),
+            website: field('website').value,
+            page: location.href,
+            lang: document.documentElement.lang,
+            t: Date.now() - openedAt,
+          }),
+        });
+        if (res.ok) {
+          say(text.sent, 'ok');
+          field('message').value = '';
+          closeTimer = window.setTimeout(() => dialog.close(), 2200);
+          return;
+        }
+        say(res.status === 429 ? text.tooMany : res.status === 503 ? text.off : text.error, 'err');
+      } catch {
+        say(text.error, 'err');
+      }
+      send.disabled = false;
+    });
+  }
+</script>
+
+<style is:global>
+  .fb {
+    width: min(520px, calc(100vw - 24px));
+    margin: auto;
+  }
+  .fb-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 22px 20px;
+  }
+  .fb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .fb-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .fb-x {
+    width: 36px;
+    height: 36px;
+  }
+  .fb-intro {
+    margin-top: -8px;
+    color: var(--text-2);
+    font-size: 15px;
+  }
+  .fb-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fb-field .eyebrow {
+    color: var(--text-3);
+  }
+  .fb-field :is(input, textarea, select) {
+    width: 100%;
+    font: inherit;
+    font-size: 16px; /* 16px stops iPhone zooming in on focus */
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+  }
+  .fb-field textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.5;
+  }
+  .fb-field select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 52%, calc(100% - 14px) 52%;
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 40px;
+  }
+  .fb-field select option {
+    background: #1b1530;
+    color: #fff;
+  }
+  .fb-field :is(input, textarea, select):focus {
+    border-color: var(--lilac);
+    background-color: rgba(255, 255, 255, 0.09);
+  }
+  .fb-field ::placeholder {
+    color: var(--text-3);
+  }
+  .fb-trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .fb-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .fb-status {
+    font-size: 14px;
+    color: var(--text-2);
+    min-height: 1.4em;
+  }
+  .fb-status[data-kind='ok'] {
+    color: #7ee2a8;
+  }
+  .fb-status[data-kind='err'] {
+    color: #ff8f8f;
+  }
+  .fb-foot .pill[disabled] {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+</style>
