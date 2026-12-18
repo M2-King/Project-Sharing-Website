@@ -22,7 +22,13 @@
   // Keep variables added in the dashboard when the site is redeployed.
   "keep_vars": true,
   // Lets /api/status show when the running version was deployed.
-  "version_metadata": { "binding": "CF_VERSION_METADATA" }
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // Test builds of other branches (`wrangler preview`) get their own rate limiter. They have no
+  // Bark key, so feedback is off there; the live site (main) is not affected.
+  "previews": {
+    "ratelimits": [{ "name": "FEEDBACK_LIMIT", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }],
+    "version_metadata": { "binding": "CF_VERSION_METADATA" }
+  }
   // The Bark key is a secret, set once in the dashboard: Worker › Settings › Variables and Secrets
   // › Add › Type "Secret", name BARK_KEY. Several devices: separate the keys with commas.
   // Never put it in this file.
