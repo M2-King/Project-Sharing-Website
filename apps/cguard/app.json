@@ -71,8 +71,8 @@
           "arch": "x64",
           "label": "CGuardSetup.zip",
           "url": "https://dl.timking.org/cguard/1.6.1/CGuardSetup.zip",
-          "size": 2457600,
-          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          "size": 490348,
+          "sha256": "d86d28d898d5075cecbc375bd11af6f89bbeafda0b4ee191e62d938146353e71"
         }
       ]
     }
