@@ -36,3 +36,4 @@ iPhone、iPad、Mac 和 Windows 可以通过你自己的一个私有 GitHub Gist
 - 界面是中文的，浅色和深色跟随系统。
 - 第一次打开会有示例数据，可以在 本周 › 设置 › 清空全部 里清掉。
 - 电脑上 `⌘/Ctrl 1–3` 切换页面，`⌘/Ctrl N` 新建，`空格` 暂停专注。
+- 截图来自电脑版（Mac / Windows），iPhone 和 iPad 版是同一套设计。

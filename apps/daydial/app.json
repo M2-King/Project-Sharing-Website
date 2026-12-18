@@ -29,6 +29,43 @@
     "minVersion": "17.0"
   },
   "status": "beta",
+  "screenshots": [
+    {
+      "file": "01-today.png",
+      "caption": {
+        "en": "Today: the 24-hour dial and the one thing to do now",
+        "zh": "今天：24 小时表盘，和现在该做的那件事"
+      }
+    },
+    {
+      "file": "02-week.png",
+      "caption": {
+        "en": "This week: classes and focus blocks in one calendar",
+        "zh": "本周：课和专注排在同一个日历里"
+      }
+    },
+    {
+      "file": "03-stats.png",
+      "caption": {
+        "en": "Stats: focus per day, time per course, upcoming quizzes",
+        "zh": "统计：每天专注多久、每门课花的时间、接下来的小测"
+      }
+    },
+    {
+      "file": "04-ideas.png",
+      "caption": {
+        "en": "Ideas: write it down now, schedule it later",
+        "zh": "想法：先记下来，之后再排进今天"
+      }
+    },
+    {
+      "file": "05-today-light.png",
+      "caption": {
+        "en": "Light mode, following your system",
+        "zh": "浅色模式，跟随系统"
+      }
+    }
+  ],
   "releases": [
     {
       "version": "0.4.6",

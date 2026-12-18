@@ -36,3 +36,4 @@ iPhone, iPad, Mac and Windows can sync through one private GitHub Gist of your o
 - The app is in Chinese. Light and dark mode follow your system.
 - The first launch shows sample data; clear it in 本周 › 设置 › 清空全部.
 - On desktop, `⌘/Ctrl 1–3` switches pages, `⌘/Ctrl N` adds an item and `Space` pauses focus.
+- The screenshots are from the desktop app (Mac / Windows); iPhone and iPad share the same design.
