@@ -31,30 +31,29 @@ Only three DNS names are used: `timking.org`, `www` and `dl`.
 
 ---
 
-## Step 1. Put the site on Cloudflare Pages (5 minutes)
+## Step 1. Put the site on Cloudflare (5 minutes)
+
+Cloudflare now hosts sites like this as a **Worker** (the older "Pages" works the same way, but the
+dashboard no longer offers it first). The repo already has the settings file it needs: `wrangler.jsonc`.
 
 1. Go back to the account home (click the Cloudflare logo, top left).
 2. In the left menu, click **Workers & Pages** (in newer menus it is under **Compute**).
-3. Click **Create application**, then the **Pages** tab, then **Connect to Git**
-   (it may say **Import an existing Git repository**).
-4. Choose **GitHub**. If GitHub asks, allow **Cloudflare Workers and Pages**, pick
-   **Only select repositories**, choose **M2-King/Project-Sharing-Website**, and click
-   **Install & Authorize**.
-5. Select **Project-Sharing-Website** and click **Begin setup**.
-6. Fill in:
+3. Click **Create application**, then choose **GitHub** (it may say **Import a repository** or
+   **Continue with GitHub**).
+4. If GitHub asks, allow **Cloudflare Workers and Pages**, pick **Only select repositories**, choose
+   **M2-King/Project-Sharing-Website**, and click **Install & Authorize**.
+5. Select **Project-Sharing-Website** and fill in:
 
    | Field | Value |
    |---|---|
-   | Project name | `timking` |
-   | Production branch | `main` |
-   | Framework preset | `Astro` |
+   | Project name | `timking` (must be exactly this: it matches `wrangler.jsonc`) |
    | Build command | `npm run build` |
-   | Build output directory | `dist` |
-   | Root directory | leave empty |
+   | Deploy command | `npx wrangler deploy` (usually already filled in) |
+   | Root directory | `/` or leave empty |
+   | Branch (under advanced settings, if shown) | `main` |
 
-7. Open **Environment variables (advanced)** and add one: name `NODE_VERSION`, value `22`.
-8. Click **Save and Deploy**. Wait for "Success" (1 to 2 minutes).
-9. Open **https://timking.pages.dev**. You should see the site.
+6. Click **Create and deploy** (or **Deploy**). Wait for "Success" (1 to 2 minutes).
+7. Open the `timking….workers.dev` link it shows. You should see the site.
 
 From now on, every push to `main` rebuilds the site by itself.
 
@@ -62,11 +61,11 @@ From now on, every push to `main` rebuilds the site by itself.
 
 ## Step 2. Use timking.org and www.timking.org (5 minutes)
 
-1. In the Pages project **timking**, open the **Custom domains** tab.
-2. Click **Set up a custom domain**, type `timking.org`, click **Continue**, then **Activate domain**.
+1. Open the Worker **timking**, then **Settings** › **Domains & Routes**.
+2. Click **Add** › **Custom domain**, type `timking.org`, then **Add domain**.
    Cloudflare adds the DNS record for you.
-3. Click **Set up a custom domain** again, type `www.timking.org`, **Continue**, **Activate domain**.
-4. Both show **Active** after a few minutes. (If Cloudflare says a record already exists, stop and
+3. Click **Add** › **Custom domain** again, type `www.timking.org`, **Add domain**.
+4. Both show as active after a few minutes. (If Cloudflare says a record already exists, stop and
    tell me. Don't delete it.)
 
 Now make **www** forward to the main address, so there is only one:

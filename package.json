@@ -32,7 +32,8 @@
     "@types/qrcode": "^1.5.6",
     "lightningcss": "^1.33.0",
     "tsx": "^4.23.16",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.176.0"
   },
   "engines": {
     "node": ">=22"

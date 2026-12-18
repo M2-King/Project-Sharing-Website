@@ -22,8 +22,8 @@ npm run app:release <name> <version> <file...>
 | Pages, layout and styles | `src/` (Astro) |
 | The two commands | `scripts/` |
 
-- **Site:** static pages built with [Astro](https://astro.build), hosted on Cloudflare Pages.
-  A push to `main` rebuilds and publishes it.
+- **Site:** static pages built with [Astro](https://astro.build), served by Cloudflare as a Worker
+  with static files (settings in `wrangler.jsonc`). A push to `main` rebuilds and publishes it.
 - **Downloads:** stored in the Cloudflare R2 bucket `timking-downloads`, served from
   `https://dl.timking.org/<app>/<version>/<file>`.
 - **Checks:** every `app.json` is checked against `src/lib/schema.ts` when the site builds, so a

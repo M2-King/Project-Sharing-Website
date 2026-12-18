@@ -1,0 +1,15 @@
+// Cloudflare Workers settings: the site is served as static files from dist/.
+// Cloudflare builds it with `npm run build` and publishes it with `npx wrangler deploy`
+// on every push to main.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "timking",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown address → the nearest 404.html (so /zh/... gets the Chinese one), with status 404.
+    "not_found_handling": "404-page",
+    // /about serves about.html; /about/ redirects to /about (matches trailingSlash: 'never').
+    "html_handling": "drop-trailing-slash"
+  }
+}
