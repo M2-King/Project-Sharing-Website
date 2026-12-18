@@ -21,6 +21,16 @@ Only three DNS names are used: `timking.org`, `www` and `dl`.
 
 ---
 
+## Step 0b. Make `main` the default branch on GitHub (1 minute)
+
+1. Open https://github.com/M2-King/Project-Sharing-Website/settings
+2. Under **Default branch**, click the **⇄** (switch) button.
+3. Choose **main**, click **Update**, then **I understand, update the default branch**.
+
+`main` is the branch the live site is built from.
+
+---
+
 ## Step 1. Put the site on Cloudflare Pages (5 minutes)
 
 1. Go back to the account home (click the Cloudflare logo, top left).
@@ -104,7 +114,7 @@ Now make **www** forward to the main address, so there is only one:
 2. Open a terminal (on Windows: **PowerShell**) and run these, one at a time:
 
    ```bash
-   git clone https://github.com/M2-King/Project-Sharing-Website.git
+   git clone --branch main https://github.com/M2-King/Project-Sharing-Website.git
    ```
 
    ```bash
