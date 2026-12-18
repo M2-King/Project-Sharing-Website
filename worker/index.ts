@@ -4,7 +4,6 @@
 // POST /api/feedback       the "Send feedback" form: checks the message, then pushes it with Bark
 //                          (https://bark.day.app) to Tim's devices.
 // GET  /api/status         is feedback set up? Variable names and a device count, never key values.
-// GET  /api/status?test=1  also sends a test notification and shows Bark's answer for each device.
 //
 // The Bark key is a Cloudflare secret named BARK_KEY (set with `npx wrangler secret put BARK_KEY`),
 // never part of the website's code.
@@ -97,7 +96,7 @@ async function limited(request: Request, env: Env, scope: string): Promise<boole
   return !success;
 }
 
-async function status(request: Request, env: Env): Promise<Response> {
+function status(env: Env): Response {
   const keys = barkKeys(env.BARK_KEY);
   const devices = keys.length;
   const body: Record<string, unknown> = {
@@ -109,14 +108,6 @@ async function status(request: Request, env: Env): Promise<Response> {
     variables: Object.keys(env).filter((k) => !['ASSETS', 'FEEDBACK_LIMIT', 'CF_VERSION_METADATA'].includes(k)),
     deployed: env.CF_VERSION_METADATA?.timestamp ?? 'unknown',
   };
-  if (new URL(request.url).searchParams.has('test') && devices) {
-    if (await limited(request, env, 'test')) return json(429, { ...body, test: 'too many tests, wait a minute' });
-    body.test = await pushAll(env, {
-      title: 'timking.org',
-      body: '测试通知：如果你看到这条，反馈推送正常。',
-      group: 'timking.org',
-    });
-  }
   return json(200, body);
 }
 
@@ -172,7 +163,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/feedback') return feedback(request, env);
-    if (pathname === '/api/status') return status(request, env);
+    if (pathname === '/api/status') return status(env);
     if (pathname.startsWith('/api/')) return json(404, { error: 'not found' });
     return env.ASSETS.fetch(request);
   },
