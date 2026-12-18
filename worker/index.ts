@@ -14,6 +14,18 @@ interface Env {
   BARK_SERVER?: string;
   /** Cloudflare rate limiter: a few messages per minute per visitor. */
   FEEDBACK_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  /** When this version was deployed (shown on /api/status). */
+  CF_VERSION_METADATA?: { id: string; tag?: string; timestamp?: string };
+}
+
+/** GET /api/status: is feedback set up? Shows variable NAMES and a device count, never key values. */
+function status(env: Env): Response {
+  const devices = barkKeys(env.BARK_KEY).length;
+  return json(200, {
+    feedback: devices ? `on (${devices} device${devices > 1 ? 's' : ''})` : 'off: no BARK_KEY found',
+    variables: Object.keys(env).filter((k) => !['ASSETS', 'FEEDBACK_LIMIT', 'CF_VERSION_METADATA'].includes(k)),
+    deployed: env.CF_VERSION_METADATA?.timestamp ?? 'unknown',
+  });
 }
 
 const json = (status: number, body: Record<string, unknown>) =>
@@ -102,6 +114,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/feedback') return feedback(request, env);
+    if (pathname === '/api/status') return status(env);
     if (pathname.startsWith('/api/')) return json(404, { error: 'not found' });
     return env.ASSETS.fetch(request);
   },
