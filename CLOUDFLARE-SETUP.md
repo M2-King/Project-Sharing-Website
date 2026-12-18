@@ -133,7 +133,7 @@ Now make **www** forward to the main address, so there is only one:
 3. Upload C Guard 1.6.1 (change the path to where your file is):
 
    ```bash
-   npm run app:release cguard 1.6.1 C:\Users\you\Downloads\CGuardSetup.zip --platform=windows
+   npm run app:release -- cguard 1.6.1 "C:\Users\you\Downloads\CGuardSetup.zip" --platform=windows
    ```
 
    It uploads the file, writes its real size and checksum, and opens the changelog. 1.6.1 is

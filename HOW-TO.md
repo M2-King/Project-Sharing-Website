@@ -29,6 +29,13 @@ It is live about one minute later.
 
    A browser window opens. Click **Allow**.
 
+On Windows, if PowerShell says **running scripts is disabled on this system**, run this once, then
+try again:
+
+```bash
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
 Work on the `main` branch. A push to `main` is what updates the live site.
 
 ## 2. See the site on your computer
@@ -106,9 +113,13 @@ Useful options:
 | `--skip-push` | Change the files but don't commit or push. |
 | `--date=2026-12-18` | Use another release date. Today is the default. |
 
-Write options that take a value with an `=`, like `--platform=windows` (npm splits
-`--platform windows` apart; the command tells you if that happens). Run `npm run app:release` with
-nothing after it to see all options.
+When you add options, put `--` right after the command name, and write values with an `=`:
+
+```bash
+npm run app:release -- photo-tidy 1.0.0 PhotoTidy.zip --platform=windows --notes="Faster scans."
+```
+
+Run `npm run app:release` with nothing after it to see all options.
 
 **Same version again?** Running the command again with a file of the same name replaces that file
 (new size and checksum). Use this to fix a broken upload.
@@ -116,13 +127,6 @@ nothing after it to see all options.
 **File bigger than 300 MB?** The upload tool can't send it. Upload it in the Cloudflare dashboard
 (R2 › `timking-downloads`, into the folder `photo-tidy/1.0.0/`), then run the command with
 `--skip-upload`.
-
-**Your first C Guard upload:** `apps/cguard/app.json` lists version 1.6.1 with a stand-in size and
-checksum. Run this once with the real file and it fixes both:
-
-```bash
-npm run app:release cguard 1.6.1 path\to\CGuardSetup.zip --platform=windows
-```
 
 ---
 
@@ -187,6 +191,8 @@ dashboard too if you want it gone.
 - **Upload failed / not logged in**: run `npx wrangler login` and try again. Nothing was changed.
 - **The site did not build**: the error is shown above the message. `app.json` was put back, so
   fix the problem and run the same command again with `--skip-upload`.
+- **The window was closed halfway**: if the upload already finished, run the same command again
+  with `--skip-upload --skip-changelog` added. It records the file and publishes.
 - **git push failed**: the commit is saved. Run `git push` when you are online.
 - **A new app is not on the site**: it has no version yet. Publish one with `npm run app:release`.
 
