@@ -146,6 +146,10 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
     color: var(--text);
     font-weight: 700;
     font-size: 16px;
+    white-space: nowrap;
+  }
+  .disc-meta {
+    white-space: nowrap;
   }
   .disc-notes {
     display: block;
@@ -235,6 +239,22 @@ const sample = app.latest.files.find((f) => f.kind === 'download')?.label ?? 'fi
     }
     .c-plat {
       display: none;
+    }
+    /* Room for "Version 0.4.6 · Latest · date" on one line on a phone. */
+    .disc-head {
+      padding-inline: 8px;
+    }
+    .disc-head > .disc-row > :global(svg:first-child) {
+      display: none;
+    }
+    .disc-row {
+      gap: 8px;
+    }
+    .disc-meta {
+      font-size: 13px;
+    }
+    .disc-notes {
+      padding-left: 0;
     }
     .verify-grid {
       grid-template-columns: minmax(0, 1fr);

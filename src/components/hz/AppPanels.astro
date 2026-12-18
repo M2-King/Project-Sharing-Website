@@ -50,7 +50,7 @@ const shotOf = (a: (typeof apps)[number]) => a.screenshotList.find((x) => x.imag
                 <BigTitle text={app.name} as="h3" size="lg" align="left" class="p-name" variant={colors[i].title} />
               </a>
               <p class="p-tag">{pick(app.tagline, lang)}</p>
-              <p class="p-meta eyebrow">
+              <p class="p-meta eyebrow eyebrow--names">
                 v{app.latest.version} · {formatDate(app.latest.date, lang)} · {app.platforms.map((p) => PLATFORM_LABEL[p]).join(' / ')}
               </p>
               <div class="p-actions" data-download={JSON.stringify(downloadData(app, lang))}>
@@ -185,7 +185,6 @@ const shotOf = (a: (typeof apps)[number]) => a.screenshotList.find((x) => x.imag
   }
   .p-meta {
     color: var(--text-2);
-    text-transform: uppercase;
   }
   .p-actions {
     display: flex;

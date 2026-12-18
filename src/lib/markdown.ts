@@ -129,8 +129,30 @@ function render(children: RootContent[]): string {
   return String(toHtml.stringify(hast as any));
 }
 
+// Chinese characters and full-width punctuation (、，。「」（）etc.).
+const CJK_CHAR = /[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/;
+const CJK_SOFT_BREAK = /([\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF])[ \t]*\n[ \t]*(?=[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF])/g;
+
+/** A line break inside a paragraph shows as a space. Chinese has no spaces between words, so a
+ *  break between two Chinese characters in the .md file is joined instead ("磁盘，\n而且" → "磁盘，而且"). */
+function joinCjkLines(tree: MdRoot) {
+  visit(tree, 'text', (node: Text, index, parent: any) => {
+    let v = node.value.replace(CJK_SOFT_BREAK, '$1');
+    const prev = parent && typeof index === 'number' ? parent.children[index - 1] : null;
+    const next = parent && typeof index === 'number' ? parent.children[index + 1] : null;
+    if (prev && /^[ \t]*\n[ \t]*/.test(v) && CJK_CHAR.test(textOf(prev).slice(-1)) && CJK_CHAR.test(v.replace(/^\s+/, '').charAt(0))) {
+      v = v.replace(/^[ \t]*\n[ \t]*/, '');
+    }
+    if (next && /[ \t]*\n[ \t]*$/.test(v) && CJK_CHAR.test(v.replace(/\s+$/, '').slice(-1)) && CJK_CHAR.test(textOf(next).charAt(0))) {
+      v = v.replace(/[ \t]*\n[ \t]*$/, '');
+    }
+    node.value = v;
+  });
+}
+
 function parse(text: string, lang: Lang, file: string): MdRoot {
   const tree = parser.parse(text) as MdRoot;
+  joinCjkLines(tree);
   // A leading "# App name" repeats the page title, so drop it.
   if (tree.children[0]?.type === 'heading' && (tree.children[0] as Heading).depth === 1) tree.children.shift();
   expandBlocks(tree, lang, file);

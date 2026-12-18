@@ -75,6 +75,8 @@ const { items, label } = Astro.props;
     top: calc(var(--top-h) + 32px);
     align-self: start;
     z-index: 5;
+    /* Start level with the first section's title, not flush against the hero. */
+    margin-top: clamp(64px, 9vw, 120px);
   }
   .sidx ul {
     position: relative;
@@ -117,9 +119,10 @@ const { items, label } = Astro.props;
     opacity: 0;
     transition: transform 480ms var(--ease), width 480ms var(--ease), height 480ms var(--ease), opacity 200ms var(--ease);
   }
-  @media (max-width: 1100px) {
+  @media (max-width: 1180px) {
     .sidx {
       top: var(--top-h);
+      margin-top: 0;
       margin-inline: calc(var(--gutter) * -1);
       padding: 10px var(--gutter);
       background: rgba(11, 6, 25, 0.7);
