@@ -41,7 +41,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.4.6-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.6/DayDial-0.4.6-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.4.6/DayDial-0.4.6-iPhone-iPad.ipa",
           "size": 25846691,
           "sha256": "a45c2281500db17cb339833339b28697c7082e5d705451a50d22580b4e339380"
         },
@@ -49,7 +49,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.4.6-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.6/DayDial-0.4.6-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.4.6/DayDial-0.4.6-Mac-universal.dmg",
           "size": 32447884,
           "sha256": "d3a63660e3152a6eca710a27feeaeffb9a7b4f3cabe09c0567e2f50889313180"
         },
@@ -57,7 +57,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.4.6-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.6/DayDial-0.4.6-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.4.6/DayDial-0.4.6-Windows-Setup.exe",
           "size": 22807067,
           "sha256": "d1ea50dbb380136fb5826ad638c8999cf52b93c9a40777f113b14244243e8aaa"
         }
@@ -74,7 +74,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.4.5-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.5/DayDial-0.4.5-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.4.5/DayDial-0.4.5-iPhone-iPad.ipa",
           "size": 25830238,
           "sha256": "302c7ca2132ddcdcf7d19a3cc3b1c533c9278ef233a477df518ebbfb1c3b115e"
         },
@@ -82,7 +82,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.4.5-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.5/DayDial-0.4.5-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.4.5/DayDial-0.4.5-Mac-universal.dmg",
           "size": 32444006,
           "sha256": "18a3e4481598b7b3188e5913ef693106cdfa095e99adf3f141c567a11434b1db"
         },
@@ -90,7 +90,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.4.5-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.5/DayDial-0.4.5-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.4.5/DayDial-0.4.5-Windows-Setup.exe",
           "size": 22838838,
           "sha256": "9af3fa3ea8e83f07bad53563015f729668aad3dee80e0fa74045233fad4bcdd4"
         }
@@ -107,7 +107,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.4.4-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.4/DayDial-0.4.4-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.4.4/DayDial-0.4.4-iPhone-iPad.ipa",
           "size": 25726228,
           "sha256": "3a590e87d79c059e75c35227ba7eee0f3e94a80f33f204bcc0b4d04dfdb50afe"
         },
@@ -115,7 +115,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.4.4-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.4/DayDial-0.4.4-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.4.4/DayDial-0.4.4-Mac-universal.dmg",
           "size": 32440859,
           "sha256": "582613c310733f0d7d89a0a5dfdb1bac9437fa607dd1297c2157f786c1e75954"
         },
@@ -123,7 +123,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.4.4-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.4/DayDial-0.4.4-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.4.4/DayDial-0.4.4-Windows-Setup.exe",
           "size": 22826654,
           "sha256": "0a32c66f194a5071d35ccaf463a0f4321938e248282a3e52fc0c36257e400fba"
         }
@@ -140,7 +140,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.4.3-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.3/DayDial-0.4.3-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.4.3/DayDial-0.4.3-iPhone-iPad.ipa",
           "size": 25645564,
           "sha256": "18fd19cef2d8a7b140d9785dd7aa2e97081aa41d243c50f8dd59e06893ec7027"
         },
@@ -148,7 +148,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.4.3-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.3/DayDial-0.4.3-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.4.3/DayDial-0.4.3-Mac-universal.dmg",
           "size": 32423506,
           "sha256": "c0f2c661a8f8ca7f5f7aee1c549d4e68b1c9225397e74bbd0f3418858992626b"
         },
@@ -156,7 +156,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.4.3-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.3/DayDial-0.4.3-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.4.3/DayDial-0.4.3-Windows-Setup.exe",
           "size": 22842438,
           "sha256": "f53bbf7e17aa45d03b4d279dbe3784e4bc82186ff6dea3b50ce1056fde0128b8"
         }
@@ -173,7 +173,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.4.2-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.2/DayDial-0.4.2-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.4.2/DayDial-0.4.2-iPhone-iPad.ipa",
           "size": 25615130,
           "sha256": "e83705653dace1f0bbafcb5411dee3b20144e6047b8e0cb62e47ad316cbd1af8"
         },
@@ -181,7 +181,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.4.2-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.2/DayDial-0.4.2-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.4.2/DayDial-0.4.2-Mac-universal.dmg",
           "size": 32354938,
           "sha256": "d84efcbef1b9a4e643498054481f23b393d68419333b851bfa05400c82da32a3"
         },
@@ -189,7 +189,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.4.2-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.2/DayDial-0.4.2-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.4.2/DayDial-0.4.2-Windows-Setup.exe",
           "size": 22797062,
           "sha256": "ccd408431813afbb1dfc54e6af1dd06841695ad81a3a451c8fe8faa685ce67d3"
         }
@@ -206,7 +206,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.4.1-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.1/DayDial-0.4.1-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.4.1/DayDial-0.4.1-iPhone-iPad.ipa",
           "size": 25540825,
           "sha256": "b3d2cc94fbc93a973c47a05a195e07f55720625abd62c2522e43a16db138ba72"
         },
@@ -214,7 +214,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.4.1-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.1/DayDial-0.4.1-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.4.1/DayDial-0.4.1-Mac-universal.dmg",
           "size": 30665193,
           "sha256": "66d0697621b280cc7c8e4c136329c852cac1c808bfb73ec1aba82e57972b2040"
         },
@@ -222,7 +222,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.4.1-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.1/DayDial-0.4.1-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.4.1/DayDial-0.4.1-Windows-Setup.exe",
           "size": 22163984,
           "sha256": "c379ff1e0423e4ac676d29f4d0a500e01e19dae9ebc2edb0ff7c17dd0b191fdc"
         }
@@ -239,7 +239,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.4.0-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.0/DayDial-0.4.0-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.4.0/DayDial-0.4.0-iPhone-iPad.ipa",
           "size": 25637744,
           "sha256": "deeeff89c2ad2458dea593472237fd35704b7d664c934350c9b074821893b9d4"
         },
@@ -247,7 +247,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.4.0-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.0/DayDial-0.4.0-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.4.0/DayDial-0.4.0-Mac-universal.dmg",
           "size": 30664574,
           "sha256": "d425bb8bc1a4520e99bdf5b8d9fc6884444815c82f508068b78f9f36e994ab4a"
         },
@@ -255,7 +255,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.4.0-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.4.0/DayDial-0.4.0-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.4.0/DayDial-0.4.0-Windows-Setup.exe",
           "size": 22149012,
           "sha256": "3946759336349cb40f7da93278d63681491e4573c85281644d2cec72c7038dcc"
         }
@@ -272,7 +272,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.3.1-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.3.1/DayDial-0.3.1-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.3.1/DayDial-0.3.1-iPhone-iPad.ipa",
           "size": 1456726,
           "sha256": "5a259df686ef2d88750e7bc52a3da56264de36c641fa6f4c98e5bcfe3b3d2981"
         },
@@ -280,7 +280,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.3.1-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.3.1/DayDial-0.3.1-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.3.1/DayDial-0.3.1-Mac-universal.dmg",
           "size": 6170589,
           "sha256": "583005f7817e924f5f42559fa1faed8f2479a5a1c5ea660ee6999f79377f6329"
         },
@@ -288,7 +288,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.3.1-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.3.1/DayDial-0.3.1-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.3.1/DayDial-0.3.1-Windows-Setup.exe",
           "size": 2543363,
           "sha256": "bdb6dd3c046d1d507654d92d9a87d52efb0fbc7639598120157d5596b6286f9e"
         }
@@ -305,7 +305,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.3.0-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.3.0/DayDial-0.3.0-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.3.0/DayDial-0.3.0-iPhone-iPad.ipa",
           "size": 1444382,
           "sha256": "8737c832a16158372b5011e126bf558467e828fe82c41bbf824637c219dfb7c8"
         },
@@ -313,7 +313,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.3.0-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.3.0/DayDial-0.3.0-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.3.0/DayDial-0.3.0-Mac-universal.dmg",
           "size": 6170594,
           "sha256": "50883ff049a9034e1c589e09fa4aabcdac69b17ca264a268caeffe19b63ca108"
         },
@@ -321,7 +321,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.3.0-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.3.0/DayDial-0.3.0-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.3.0/DayDial-0.3.0-Windows-Setup.exe",
           "size": 2545186,
           "sha256": "7b24c2dbd66b2d4c52e03581df2b5fc87ffa2d0bf463028350841aa68433bc29"
         }
@@ -338,7 +338,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.2.1-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.2.1/DayDial-0.2.1-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.2.1/DayDial-0.2.1-iPhone-iPad.ipa",
           "size": 1104417,
           "sha256": "4ffc6c2f64bceb259c7d56df4e16e27b3dcd7a78a6a47081dd203d58211b3009"
         },
@@ -346,7 +346,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.2.1-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.2.1/DayDial-0.2.1-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.2.1/DayDial-0.2.1-Mac-universal.dmg",
           "size": 6102650,
           "sha256": "1674166242f3bac2d09f1e1dcdd85e6ed89b41684bb6cbb954d84cb5a08b88fa"
         },
@@ -354,7 +354,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.2.1-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.2.1/DayDial-0.2.1-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.2.1/DayDial-0.2.1-Windows-Setup.exe",
           "size": 2515041,
           "sha256": "2837a913294d7f04185a166b5761d47a054cb3bf4d9d39f602c988a8dba4716c"
         }
@@ -371,7 +371,7 @@
         {
           "platform": "ios",
           "label": "DayDial-0.2.0-iPhone-iPad.ipa",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.2.0/DayDial-0.2.0-iPhone-iPad.ipa",
+          "url": "https://dl.timking.org/daydial/0.2.0/DayDial-0.2.0-iPhone-iPad.ipa",
           "size": 1104417,
           "sha256": "ede012bfe8a4386139616876bbfd2bde7e71d460072bf7ac0b67815ef3b95a6c"
         },
@@ -379,7 +379,7 @@
           "platform": "macos",
           "arch": "universal",
           "label": "DayDial-0.2.0-Mac-universal.dmg",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.2.0/DayDial-0.2.0-Mac-universal.dmg",
+          "url": "https://dl.timking.org/daydial/0.2.0/DayDial-0.2.0-Mac-universal.dmg",
           "size": 6098139,
           "sha256": "be7505a70c9930c65f1421178d50fcb72ce5799f27705a77df6b9badc72c2c7e"
         },
@@ -387,7 +387,7 @@
           "platform": "windows",
           "arch": "x64",
           "label": "DayDial-0.2.0-Windows-Setup.exe",
-          "url": "https://github.com/M2-King/daydial-releases/releases/download/v0.2.0/DayDial-0.2.0-Windows-Setup.exe",
+          "url": "https://dl.timking.org/daydial/0.2.0/DayDial-0.2.0-Windows-Setup.exe",
           "size": 2510284,
           "sha256": "f7249a0ef797ec0bc9e3c85c10ab4bfccf157b67713445751b75e59d5ae86036"
         }
