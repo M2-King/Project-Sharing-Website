@@ -14,34 +14,62 @@ interface Props {
   variant?: TitleStyle;
 }
 const { text, as: Tag = 'h2', size = 'lg', id, class: cls, align = 'center', at, variant = 'condensed' } = Astro.props;
+
+// Split the title into pieces a line may break between. Latin words stay whole. Chinese has no
+// spaces, so it is split into words (Intl.Segmenter); punctuation stays with its neighbour so no
+// line starts with "，" or ends with "（".
+const CJK = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
+const CLOSES = /^[、，。．：；！？）」』】》〉”’…·,.!?:;)\]}%]+$/;
+const OPENS = /^[（「『【《〈“‘(\[{]+$/;
+const segmenter = new Intl.Segmenter('zh', { granularity: 'word' });
+const units: { text: string; space: boolean }[] = [];
+for (const chunk of text.split(/\s+/).filter(Boolean)) {
+  const pieces = CJK.test(chunk) ? [...segmenter.segment(chunk)].map((p) => p.segment) : [chunk];
+  let first = true;
+  let open = '';
+  for (const piece of pieces) {
+    if (OPENS.test(piece)) {
+      open += piece;
+    } else if (CLOSES.test(piece) && !first) {
+      units[units.length - 1].text += piece;
+    } else {
+      units.push({ text: open + piece, space: first && units.length > 0 });
+      open = '';
+      first = false;
+    }
+  }
+  if (open) units.push({ text: open, space: first && units.length > 0 });
+}
 let k = 0;
-const words = text.split(/\s+/).filter(Boolean).map((w) => [...w].map((ch) => ({ ch, d: k++ })));
+const words = units.map((u) => ({ space: u.space, chars: [...u.text].map((ch) => ({ ch, d: k++ })) }));
 ---
 <Tag class:list={['display', `d-${size}`, 'bt', `bt--${align}`, `bt--${variant}`, cls]} id={id} style={at !== undefined ? `--at:${at}` : undefined}>
   <span class="sr-only">{text}</span>
   {
     words.map((w) => (
-      <span class="bt-word" aria-hidden="true">
-        {w.map((c) => (
-          <span class="bt-ch" style={`--d:${c.d}`}>
-            {c.ch}
-          </span>
-        ))}
-      </span>
+      <Fragment>
+        {w.space ? ' ' : ''}
+        <span class="bt-word" aria-hidden="true">
+          {w.chars.map((c) => (
+            <span class="bt-ch" style={`--d:${c.d}`}>
+              {c.ch}
+            </span>
+          ))}
+        </span>
+      </Fragment>
     ))
   }
 </Tag>
 
 <style>
   .bt--left {
-    justify-content: flex-start;
+    text-align: left;
   }
   .bt--script {
     font-family: var(--font-script);
     text-transform: none;
     line-height: 1;
     letter-spacing: 0;
-    column-gap: 0.18em;
     text-shadow:
       0 0 6px rgba(255, 255, 255, 0.8),
       0 0 22px color-mix(in srgb, var(--app-btn, #b9a6ff) 80%, transparent),

@@ -35,6 +35,20 @@
   src: url('/fonts/mr-dafoe-latin-400.woff2') format('woff2');
 }
 
+/* Chinese inside display type: the bold face of the system's Chinese font (PingFang, Noto/Source Han,
+   Microsoft YaHei). It is declared at weight 400 so it pairs with Anton, which has only one weight,
+   without the browser faking bold. size-adjust makes the characters about as tall as Anton capitals. */
+@font-face {
+  font-family: 'Display CJK';
+  src: local('PingFangSC-Semibold'), local('PingFang SC Semibold'), local('HiraginoSansGB-W6'), local('Hiragino Sans GB W6'),
+    local('NotoSansCJKsc-Bold'), local('Noto Sans CJK SC Bold'), local('SourceHanSansSC-Bold'), local('Source Han Sans SC Bold'),
+    local('NotoSansSC-Bold'), local('Noto Sans SC Bold'), local('MicrosoftYaHei-Bold'), local('Microsoft YaHei Bold');
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 86%;
+  unicode-range: U+2E80-2FFF, U+3000-303F, U+3100-312F, U+31A0-31BF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
+}
+
 /* ───────────────────────── Tokens ───────────────────────── */
 :root {
   color-scheme: dark;
@@ -62,8 +76,10 @@
   --app-btn: #b9a6ff;
   --accent: var(--lilac);
 
-  --font: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
-  --font-display: 'Anton', 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans CJK SC', 'Source Han Sans SC', 'Noto Sans SC', system-ui, sans-serif;
+  --font-display: 'Anton', 'Display CJK', 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans CJK SC', sans-serif;
   --font-script: 'Mr Dafoe', 'Brush Script MT', cursive;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 
@@ -216,11 +232,21 @@ button {
   font-size: clamp(24px, 2.4vw, 32px);
   line-height: 1;
 }
+/* Chinese pages: same display font (Latin in Anton, Chinese in a bold system face), a little more
+   line height for characters, and calmer body text. */
 :lang(zh) .display {
-  font-family: var(--font);
-  font-weight: 900;
-  letter-spacing: 0;
-  line-height: 1.08;
+  letter-spacing: 0.01em;
+  line-height: 1.04;
+}
+:lang(zh) {
+  /* Adds a small space between Chinese and Latin letters where the text has none (newer browsers). */
+  text-autospace: normal;
+}
+:lang(zh) .mono {
+  letter-spacing: 0.04em;
+}
+:lang(zh) .lead {
+  line-height: 1.75;
 }
 .lead {
   font-size: clamp(17px, 1.5vw, 20px);
@@ -238,13 +264,13 @@ button {
 
 /* Big title whose letters rise and stretch into place */
 .bt {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: 0.22em;
+  text-align: center;
+  text-wrap: balance;
 }
+/* Each word is one unbreakable block; lines break between words (see BigTitle.astro). */
 .bt-word {
-  display: inline-flex;
+  display: inline-block;
+  white-space: nowrap;
 }
 .bt-ch {
   display: inline-block;
@@ -546,6 +572,9 @@ a.u:hover {
   font-size: 16px;
   line-height: 1.65;
   max-width: 70ch;
+}
+:lang(zh) .prose {
+  line-height: 1.8;
 }
 .prose > * + * {
   margin-top: 0.9em;

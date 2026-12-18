@@ -63,6 +63,16 @@ const s = t[lang];
   .intro :global(code) {
     font-size: 0.8em;
   }
+  /* Chinese reads best at about 30 characters a line; long centred lines are hard on a phone. */
+  :global(:lang(zh)) .intro {
+    max-width: 30em;
+    line-height: 1.75;
+  }
+  @media (max-width: 760px) {
+    :global(:lang(zh)) .intro {
+      text-align: justify;
+    }
+  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
@@ -86,11 +96,6 @@ const s = t[lang];
     line-height: 1;
     letter-spacing: 0.01em;
     margin-bottom: 14px;
-  }
-  :global(:lang(zh)) .box-title {
-    font-family: var(--font);
-    font-weight: 800;
-    font-size: 20px;
   }
   .box .prose {
     font-size: 15px;
