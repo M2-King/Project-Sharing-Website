@@ -3,7 +3,8 @@
 The site where I share my apps with friends: one page per app with downloads, install steps,
 changelog, screenshots and every older version. English and Simplified Chinese.
 
-**To add an app or a version, read [HOW-TO.md](HOW-TO.md).** It's two commands:
+**To add an app or a version, read [HOW-TO.md](HOW-TO.md).** First-time hosting setup is in
+[CLOUDFLARE-SETUP.md](CLOUDFLARE-SETUP.md). Adding apps is two commands:
 
 ```bash
 npm run app:new <name>

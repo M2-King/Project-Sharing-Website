@@ -16,8 +16,8 @@ It is live about one minute later.
 2. Get the site's files and install what it needs:
 
    ```bash
-   git clone https://github.com/M2-King/project-sharing-website.git
-   cd project-sharing-website
+   git clone https://github.com/M2-King/Project-Sharing-Website.git
+   cd Project-Sharing-Website
    npm install
    ```
 
