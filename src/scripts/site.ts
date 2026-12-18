@@ -137,6 +137,10 @@ function initSearch() {
     } else if (e.key === 'Enter' && results[active]) {
       e.preventDefault();
       location.href = `${data.base}/${results[active].slug}`;
+    } else if (e.key === 'Escape') {
+      // One Esc closes the window (a search box would otherwise only clear its text first).
+      e.preventDefault();
+      dialog.close();
     }
   });
   list.addEventListener('mousemove', (e) => {

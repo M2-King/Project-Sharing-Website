@@ -38,9 +38,23 @@ const altPath = path !== null ? localePath(altLang, path) : null;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <script is:inline define:vars={{ cur: lang, alt: altPath }}>
       document.documentElement.className = 'js';
-      // Came here through a cross-document view transition: skip intros on shared elements.
+      // Came here through a cross-document view transition: skip intros on shared elements,
+      // and note which way we're going: deeper (forward), back up (back), or the same page in the other language.
       addEventListener('pagereveal', function (e) {
-        if (e.viewTransition) document.documentElement.classList.add('vt-in');
+        if (!e.viewTransition) return;
+        document.documentElement.classList.add('vt-in');
+        try {
+          var act = window.navigation && navigation.activation;
+          var strip = function (p) { return p.replace(/^\/zh(?=\/|$)/, '') || '/'; };
+          var depth = function (p) { return strip(p).split('/').filter(Boolean).length; };
+          var here = location.pathname;
+          var from = act && act.from && act.from.url ? new URL(act.from.url).pathname : null;
+          var type = 'forward';
+          if (from !== null && from !== here && strip(from) === strip(here)) type = 'lang';
+          else if (act && act.navigationType === 'traverse' && act.from && act.entry && act.from.index > act.entry.index) type = 'back';
+          else if (from !== null && depth(here) < depth(from)) type = 'back';
+          e.viewTransition.types.add(type);
+        } catch (err) {}
       });
       try {
         var saved = localStorage.getItem('lang');

@@ -150,17 +150,25 @@ const apps = getApps();
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 0 0 1px var(--line);
     color: var(--text);
     opacity: 0;
-    transform: translateY(-6px);
-    transition: opacity 220ms var(--ease), transform 320ms var(--ease), overlay 320ms allow-discrete, display 320ms allow-discrete;
+    transform: translateY(-4px) scale(0.96);
+    transform-origin: 28px 0;
+    transition: opacity 140ms var(--ease-in), transform 180ms var(--ease-in), overlay 200ms allow-discrete, display 200ms allow-discrete;
   }
+  /* Pops out of the Apps button with a soft spring. */
   .apps-menu:popover-open {
     opacity: 1;
     transform: none;
+    transition: opacity 180ms var(--ease), transform 460ms var(--spring), overlay 460ms allow-discrete, display 460ms allow-discrete;
   }
   @starting-style {
     .apps-menu:popover-open {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translateY(-6px) scale(0.9);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .apps-menu {
+      transition: none;
     }
   }
   .apps-menu ul {

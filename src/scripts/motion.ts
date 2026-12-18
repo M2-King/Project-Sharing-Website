@@ -197,8 +197,89 @@ export function createIndicator(bar: HTMLElement) {
   };
 }
 
+/* Windows (dialogs with class "sheet") grow out of the control that opened them: the point you
+   pressed, or the focused button when opened from the keyboard. Sets --ox/--oy for global.css. */
+export function initDialogOrigins() {
+  let pressed: { x: number; y: number; t: number } | null = null;
+  addEventListener(
+    'pointerdown',
+    (e) => {
+      const el = (e.target as HTMLElement).closest?.('button, a, [role="button"]');
+      pressed = el ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+    },
+    { capture: true, passive: true },
+  );
+  const proto = HTMLDialogElement.prototype;
+  const showModal = proto.showModal;
+  proto.showModal = function (this: HTMLDialogElement) {
+    const from = document.activeElement as HTMLElement | null;
+    showModal.call(this);
+    if (!this.classList.contains('sheet')) return;
+    let x: number | null = null;
+    let y: number | null = null;
+    if (pressed && performance.now() - pressed.t < 1000) {
+      x = pressed.x;
+      y = pressed.y;
+    } else if (from && from !== document.body && !this.contains(from)) {
+      const r = from.getBoundingClientRect();
+      x = r.left + r.width / 2;
+      y = r.top + r.height / 2;
+    }
+    if (x === null || y === null) {
+      this.style.removeProperty('--ox');
+      this.style.removeProperty('--oy');
+      return;
+    }
+    // offsetLeft/Top ignore the starting scale, so this is the window's final position.
+    this.style.setProperty('--ox', `${Math.round(x - this.offsetLeft)}px`);
+    this.style.setProperty('--oy', `${Math.round(y - this.offsetTop)}px`);
+  };
+}
+
+/* Chip groups and tabs: one white highlight slides to the selected option, like an iOS
+   segmented control. It is a full-size layer clipped to the selected chip, so it never stretches. */
+export function initSegmented(root: ParentNode = document) {
+  root.querySelectorAll<HTMLElement>('.chips').forEach((group) => {
+    if (group.classList.contains('has-seg')) return;
+    if (!group.querySelector('.chip[aria-pressed], .chip[aria-selected]')) return;
+    const hl = document.createElement('span');
+    hl.className = 'seg-hl';
+    hl.setAttribute('aria-hidden', 'true');
+    group.prepend(hl);
+    group.classList.add('has-seg');
+
+    const place = (animate: boolean) => {
+      const on = group.querySelector<HTMLElement>('.chip[aria-pressed="true"], .chip[aria-selected="true"]');
+      if (!on || !on.offsetWidth) {
+        hl.style.opacity = '0';
+        return;
+      }
+      const w = group.scrollWidth;
+      const h = group.scrollHeight;
+      hl.style.width = `${w}px`;
+      hl.style.height = `${h}px`;
+      const l = on.offsetLeft;
+      const t = on.offsetTop;
+      const clip = `inset(${t}px ${w - l - on.offsetWidth}px ${h - t - on.offsetHeight}px ${l}px round 999px)`;
+      const instant = !animate || reduceMotion || hl.style.opacity !== '1';
+      if (instant) hl.style.transition = 'none';
+      hl.style.clipPath = clip;
+      hl.style.opacity = '1';
+      if (instant) {
+        void hl.offsetWidth;
+        hl.style.transition = '';
+      }
+    };
+    place(false);
+    new MutationObserver(() => place(true)).observe(group, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-selected'] });
+    new ResizeObserver(() => place(false)).observe(group);
+  });
+}
+
 export function initMotion() {
   initReveal();
   initTilt();
   initMagnetic();
+  initDialogOrigins();
+  initSegmented();
 }

@@ -350,6 +350,41 @@ const lines = Array.from({ length: 6 }, (_, i) => {
     color: var(--text);
     text-align: left;
   }
+  /* Pops out of the "Other platforms" button; on phones it rises from the bottom. */
+  .dl-menu {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+    transform-origin: 50% 0;
+    transition: opacity 140ms var(--ease-in), transform 180ms var(--ease-in), overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+  .dl-menu:popover-open {
+    opacity: 1;
+    transform: none;
+    transition: opacity 180ms var(--ease), transform 460ms var(--spring), overlay 460ms allow-discrete, display 460ms allow-discrete;
+  }
+  @starting-style {
+    .dl-menu:popover-open {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.9);
+    }
+  }
+  @media (max-width: 640px) {
+    .dl-menu {
+      transform: translateY(24px);
+      transform-origin: 50% 100%;
+    }
+    @starting-style {
+      .dl-menu:popover-open {
+        opacity: 1;
+        transform: translateY(calc(100% + 8px));
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dl-menu {
+      transition: none;
+    }
+  }
   .dl-menu-title {
     padding: 10px 12px 8px;
     font-size: 12px;

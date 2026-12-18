@@ -12,6 +12,8 @@ const { lang } = Astro.props;
 const s = t[lang];
 const apps = getApps();
 const text = {
+  send: s.feedbackSend,
+  done: s.feedbackDone,
   sending: s.feedbackSending,
   sent: s.feedbackSent,
   error: s.feedbackError,
@@ -20,7 +22,7 @@ const text = {
   short: s.feedbackShort,
 };
 ---
-<dialog class="sheet fb" id="feedback" aria-labelledby="fb-title">
+<dialog class="sheet sheet--bottom fb" id="feedback" aria-labelledby="fb-title">
   <form class="fb-form" novalidate>
     <div class="fb-head">
       <h2 class="fb-title" id="fb-title">{s.feedbackTitle}</h2>
@@ -53,8 +55,9 @@ const text = {
     <div class="fb-foot">
       <p class="fb-status" role="status" aria-live="polite"></p>
       <button class="pill pill--white" type="submit" data-fb-send>
-        <Icon name="arrow-up-right" size={16} />
-        <span>{s.feedbackSend}</span>
+        <Icon name="arrow-up-right" size={16} class="ic-send" />
+        <Icon name="check" size={16} class="ic-ok" />
+        <span data-fb-label>{s.feedbackSend}</span>
       </button>
     </div>
   </form>
@@ -68,6 +71,7 @@ const text = {
     const text = JSON.parse(document.getElementById('fb-text')?.textContent || '{}') as Record<string, string>;
     const status = form.querySelector<HTMLElement>('.fb-status')!;
     const send = form.querySelector<HTMLButtonElement>('[data-fb-send]')!;
+    const label = send.querySelector<HTMLElement>('[data-fb-label]')!;
     const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
     let openedAt = 0;
     let closeTimer = 0;
@@ -81,6 +85,8 @@ const text = {
       field('app').value = app && [...(field('app') as HTMLSelectElement).options].some((o) => o.value === app) ? app : '';
       say('');
       send.disabled = false;
+      send.classList.remove('is-sent');
+      label.textContent = text.send;
       openedAt = Date.now();
       dialog.showModal();
       field('message').focus();
@@ -125,6 +131,8 @@ const text = {
         });
         if (res.ok) {
           say(text.sent, 'ok');
+          send.classList.add('is-sent');
+          label.textContent = text.done;
           field('message').value = '';
           closeTimer = window.setTimeout(() => dialog.close(), 2200);
           return;
@@ -241,5 +249,15 @@ const text = {
   .fb-foot .pill[disabled] {
     opacity: 0.55;
     pointer-events: none;
+  }
+  .fb-foot .pill.is-sent {
+    opacity: 1;
+  }
+  .fb-foot .ic-ok,
+  .fb-foot .is-sent .ic-send {
+    display: none;
+  }
+  .fb-foot .is-sent .ic-ok {
+    display: block;
   }
 </style>

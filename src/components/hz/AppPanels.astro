@@ -42,7 +42,7 @@ const shotOf = (a: (typeof apps)[number]) => a.screenshotList.find((x) => x.imag
         const shot = shotOf(app);
         const f = defaultFile(app);
         return (
-          <li class="panel reveal" data-ap-platforms={app.platforms.join(' ')} style={colors[i].style}>
+          <li class="panel reveal" data-ap-platforms={app.platforms.join(' ')} data-ap-slug={app.slug} style={colors[i].style}>
             <Motif mood={colors[i].mood} size="panel" seed={app.slug} />
             <div class="p-text">
               <AppIcon app={app} size={72} transition />
@@ -86,15 +86,17 @@ const shotOf = (a: (typeof apps)[number]) => a.screenshotList.find((x) => x.imag
   const chips = document.querySelectorAll<HTMLButtonElement>('[data-ap-filter]');
   const items = document.querySelectorAll<HTMLElement>('[data-ap-platforms]');
   const empty = document.querySelector<HTMLElement>('[data-ap-empty]');
-  const apply = (p: string) => {
+  const apply = (p: string, replay = true) => {
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.apFilter === p)));
     let n = 0;
     items.forEach((el) => {
       const show = p === 'all' || el.dataset.apPlatforms!.split(' ').includes(p);
       el.hidden = !show;
       if (show) {
-        el.classList.remove('is-in');
-        void el.offsetWidth;
+        if (replay) {
+          el.classList.remove('is-in');
+          void el.offsetWidth;
+        }
         el.classList.add('is-in');
         n++;
       }
@@ -104,7 +106,26 @@ const shotOf = (a: (typeof apps)[number]) => a.screenshotList.find((x) => x.imag
     p === 'all' ? url.searchParams.delete('platform') : url.searchParams.set('platform', p);
     history.replaceState(null, '', url);
   };
-  chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.apFilter!)));
+  // With view transitions, cards slide to their new place and the others fade (type "filter" in global.css).
+  const filter = (p: string) => {
+    const doc = document as any;
+    if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply(p);
+    const bar = document.querySelector<HTMLElement>('.ap-chips');
+    items.forEach((el) => (el.style.viewTransitionName = `panel-${el.dataset.apSlug}`));
+    if (bar) bar.style.viewTransitionName = 'ap-chips';
+    const update = () => apply(p, false);
+    let vt;
+    try {
+      vt = doc.startViewTransition({ update, types: ['filter'] });
+    } catch {
+      vt = doc.startViewTransition(update);
+    }
+    vt.finished.finally(() => {
+      items.forEach((el) => (el.style.viewTransitionName = ''));
+      if (bar) bar.style.viewTransitionName = '';
+    });
+  };
+  chips.forEach((c) => c.addEventListener('click', () => filter(c.dataset.apFilter!)));
   const initial = new URLSearchParams(location.search).get('platform');
   if (initial && document.querySelector(`[data-ap-filter="${CSS.escape(initial)}"]`)) apply(initial);
 </script>
