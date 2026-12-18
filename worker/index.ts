@@ -72,6 +72,8 @@ async function pushAll(env: Env, payload: Record<string, unknown>): Promise<Push
         } catch {
           // not JSON: keep the raw text
         }
+        // Bark repeats the key or token in its error messages: never pass that on.
+        message = message.split(key).join('•••').replace(/\[[^\]]*\]/g, '[•••]').replace(/[A-Za-z0-9]{20,}/g, '•••');
         const delivered = res.ok && code === 200;
         // Shown in Cloudflare › Worker › Observability › Logs. Never logs the key.
         console.log(`Bark device ${device}: HTTP ${res.status}, code ${code}, ${message}`);
@@ -92,9 +94,14 @@ async function limited(request: Request, env: Env, scope: string): Promise<boole
 }
 
 async function status(request: Request, env: Env): Promise<Response> {
-  const devices = barkKeys(env.BARK_KEY).length;
+  const keys = barkKeys(env.BARK_KEY);
+  const devices = keys.length;
   const body: Record<string, unknown> = {
     feedback: devices ? `on (${devices} device${devices > 1 ? 's' : ''})` : 'off: no BARK_KEY found',
+    // A 64-character hex code is the Bark app's "Device Token", not the key Bark's server needs.
+    ...(keys.some((k) => /^[0-9a-f]{64}$/i.test(k))
+      ? { hint: 'BARK_KEY looks like a Device Token (64 characters). Use the Key instead: the part after https://api.day.app/ in the Bark app (about 20 letters and digits).' }
+      : {}),
     variables: Object.keys(env).filter((k) => !['ASSETS', 'FEEDBACK_LIMIT', 'CF_VERSION_METADATA'].includes(k)),
     deployed: env.CF_VERSION_METADATA?.timestamp ?? 'unknown',
   };
