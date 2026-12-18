@@ -121,7 +121,7 @@ Now make **www** forward to the main address, so there is only one:
    ```
 
    ```bash
-   npm install
+   npm ci
    ```
 
    ```bash

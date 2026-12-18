@@ -18,8 +18,11 @@ It is live about one minute later.
    ```bash
    git clone --branch main https://github.com/M2-King/Project-Sharing-Website.git
    cd Project-Sharing-Website
-   npm install
+   npm ci
    ```
+
+   (`npm ci` installs exactly the versions the project was tested with. Run it again after a
+   `git pull` if `package.json` changed.)
 
 3. Log in to Cloudflare once, so the release command can upload files:
 
