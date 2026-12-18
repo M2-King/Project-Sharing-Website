@@ -31,30 +31,34 @@ const json = (status: number, body: Record<string, unknown>) =>
 const clip = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
 /** Read the Bark key(s). Accepts "key", "key1,key2", "iPhone: key1, iPad: key2" (labels are ignored)
- *  and full Bark URLs such as https://api.day.app/key/. One entry per comma, semicolon or line. */
-function barkKeys(value = ''): string[] {
+ *  and full Bark addresses such as https://api.day.app/key/… — then that address's server is used,
+ *  so devices on different Bark servers work. One entry per comma, semicolon or line. */
+function barkDevices(value = ''): { key: string; server?: string }[] {
   return value
     .split(/[,;，；\n]+/)
     .map((entry) => {
-      const url = entry.match(/\/\/[^/\s]+\/([A-Za-z0-9_-]+)/);
-      if (url) return url[1];
-      return entry.split(/[:：\s]+/).filter(Boolean).pop() ?? '';
+      const url = entry.match(/(https?:\/\/[^/\s'"]+)\/([A-Za-z0-9_-]+)/);
+      if (url) return { key: url[2], server: url[1] };
+      return { key: entry.split(/[:：\s]+/).filter(Boolean).pop() ?? '' };
     })
-    .filter((key) => /^[A-Za-z0-9_-]{8,}$/.test(key));
+    .filter((d) => /^[A-Za-z0-9_-]{8,}$/.test(d.key));
 }
+const barkKeys = (value = '') => barkDevices(value).map((d) => d.key);
 
 interface PushResult {
   device: number;
   delivered: boolean;
+  /** Which Bark server was used for this device. */
+  server: string;
   /** Bark's own answer, e.g. "success" or why it refused. */
   bark: string;
 }
 
 /** Send one notification to every device. Bark answers {"code":200,"message":"success"} when it worked. */
 async function pushAll(env: Env, payload: Record<string, unknown>): Promise<PushResult[]> {
-  const server = (env.BARK_SERVER || 'https://api.day.app').replace(/\/+$/, '');
+  const fallback = (env.BARK_SERVER || 'https://api.day.app').replace(/\/+$/, '');
   return Promise.all(
-    barkKeys(env.BARK_KEY).map(async (key, i): Promise<PushResult> => {
+    barkDevices(env.BARK_KEY).map(async ({ key, server = fallback }, i): Promise<PushResult> => {
       const device = i + 1;
       try {
         const res = await fetch(`${server}/push`, {
@@ -77,10 +81,10 @@ async function pushAll(env: Env, payload: Record<string, unknown>): Promise<Push
         const delivered = res.ok && code === 200;
         // Shown in Cloudflare › Worker › Observability › Logs. Never logs the key.
         console.log(`Bark device ${device}: HTTP ${res.status}, code ${code}, ${message}`);
-        return { device, delivered, bark: `HTTP ${res.status}: ${message}` };
+        return { device, delivered, server: new URL(server).host, bark: `HTTP ${res.status}: ${message}` };
       } catch (e) {
         console.log(`Bark device ${device}: request failed, ${(e as Error).message}`);
-        return { device, delivered: false, bark: `request failed: ${(e as Error).message}` };
+        return { device, delivered: false, server: new URL(server).host, bark: `request failed: ${(e as Error).message}` };
       }
     }),
   );
