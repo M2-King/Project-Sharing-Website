@@ -22,6 +22,8 @@ export interface AppColors {
   title: TitleStyle;
   /** CSS custom properties to put on the page. */
   style: string;
+  /** The same colours as #rrggbb, for share images. */
+  hex: { base: string; btn: string; base2: string; btn2: string };
 }
 
 const SITE_HUE = 255;
@@ -51,6 +53,18 @@ function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const hsl = (h: number, s: number, l: number) => `hsl(${(((h % 360) + 360) % 360).toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
+function hslToHex(h: number, s: number, l: number): string {
+  h = ((h % 360) + 360) % 360;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(c * 255)
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
 const hueDist = (a: number, b: number) => {
   const d = Math.abs(a - b) % 360;
   return d > 180 ? 360 - d : d;
@@ -83,11 +97,16 @@ async function iconHues(file: string): Promise<{ hue: number; sat: number }[]> {
 }
 
 function build(h: number, s: number, h2: number, s2: number, mood: Mood, title: TitleStyle): AppColors {
-  const base = hsl(h, clamp(s, 0.35, 0.7), 0.34);
-  const btn = hsl(h, clamp(s, 0.55, 0.9), 0.72);
-  const base2 = hsl(h2, clamp(s2, 0.35, 0.7), 0.36);
-  const btn2 = hsl(h2, clamp(s2, 0.55, 0.9), 0.72);
+  const sb = clamp(s, 0.35, 0.7);
+  const sl = clamp(s, 0.55, 0.9);
+  const sb2 = clamp(s2, 0.35, 0.7);
+  const sl2 = clamp(s2, 0.55, 0.9);
+  const base = hsl(h, sb, 0.34);
+  const btn = hsl(h, sl, 0.72);
+  const base2 = hsl(h2, sb2, 0.36);
+  const btn2 = hsl(h2, sl2, 0.72);
   return {
+    hex: { base: hslToHex(h, sb, 0.34), btn: hslToHex(h, sl, 0.72), base2: hslToHex(h2, sb2, 0.36), btn2: hslToHex(h2, sl2, 0.72) },
     base,
     btn,
     base2,
