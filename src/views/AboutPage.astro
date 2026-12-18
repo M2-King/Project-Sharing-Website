@@ -30,10 +30,9 @@ const stats = [
   { n: String(versions), label: s.statVersions },
   ...(Number.isFinite(firstYear) ? [{ n: String(firstYear), label: s.statSince }] : []),
 ];
-const contact = [
-  site.contact.github && { href: site.contact.github, label: s.contactGithub, icon: 'github' as const, external: true },
-  site.contact.email && { href: `mailto:${site.contact.email}`, label: s.contactEmail, icon: 'mail' as const, external: false },
-].filter((c): c is NonNullable<typeof c> => Boolean(c));
+const contact: { href: string; label: string; icon: 'github' | 'mail'; external: boolean }[] = [];
+if (site.contact.github) contact.push({ href: site.contact.github, label: s.contactGithub, icon: 'github', external: true });
+if (site.contact.email) contact.push({ href: `mailto:${site.contact.email}`, label: s.contactEmail, icon: 'mail', external: false });
 ---
 <Base lang={lang} path="/about" title={s.aboutPageTitle} description={s.aboutDescription}>
   <section class="abh" data-intro>

@@ -22,7 +22,6 @@ interface Props {
 }
 
 const { lang, path, title, description, ogImage = '/og/home.png', ogType = 'website', noindex = false, current, panelStyle } = Astro.props;
-const isHome = path === '/';
 const s = t[lang];
 const fullTitle = title ? `${title} — ${s.brand}` : s.siteTitle;
 const desc = description ?? s.siteDescription;

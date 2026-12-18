@@ -131,3 +131,26 @@ export async function siteIconPng(size: number, rounded = true): Promise<Buffer>
     .png()
     .toBuffer();
 }
+
+/** A stand-in icon for a new app: its first letter on a gradient in the given colour. Replace it with the real icon. */
+export async function placeholderIcon(name: string, hex: string, size = 1024): Promise<Buffer> {
+  const letter = ([...name.trim()][0] ?? '?').toUpperCase();
+  const node = h(
+    'div',
+    {
+      width: 256,
+      height: 256,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: hex,
+      backgroundImage: `radial-gradient(circle at 30% 20%, rgba(255,255,255,0.45) 0%, transparent 60%), linear-gradient(160deg, ${hex} 0%, #0b0619 140%)`,
+      color: '#fff',
+      fontFamily: 'Anton',
+      fontSize: 150,
+    },
+    letter,
+  );
+  const svg = await satori(node as any, { width: 256, height: 256, fonts: loadFonts() });
+  return sharp(Buffer.from(svg), { density: 72 * (size / 256) }).resize(size, size).png().toBuffer();
+}

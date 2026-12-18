@@ -89,7 +89,8 @@ export const appSchema = z
       .array(z.object({ label: z.string().min(1), url: z.url() }).strict())
       .default([]),
     screenshots: z.array(screenshot).optional(),
-    releases: z.array(release).min(1, 'add at least one release'),
+    /** Empty for a new app: it stays off the site until its first `npm run app:release`. */
+    releases: z.array(release).default([]),
   })
   .strict();
 

@@ -40,7 +40,10 @@ function compareVersions(a: string, b: string): number {
   return a.localeCompare(b);
 }
 
-function loadOne(slug: string): App {
+const warned = new Set<string>();
+
+/** Reads and checks one app. Returns null for an app with no releases yet (it is left off the site). */
+function loadOne(slug: string): App | null {
   const dir = path.join(APPS_DIR, slug);
   const where = `apps/${slug}/app.json`;
   const jsonPath = path.join(dir, 'app.json');
@@ -71,6 +74,14 @@ function loadOne(slug: string): App {
   const icon = iconModules[iconKey]?.default;
   if (!icon) problems.push(`icon "${data.icon}" was not found in apps/${slug}/`);
   if (problems.length) throw new Error(`${where} is not valid:\n${problems.map((p) => `  • ${p}`).join('\n')}`);
+
+  if (data.releases.length === 0) {
+    if (!warned.has(slug)) {
+      warned.add(slug);
+      console.warn(`apps/${slug} has no releases yet, so it is not on the site. Run: npm run app:release ${slug} <version> <file>`);
+    }
+    return null;
+  }
 
   const releases = [...data.releases].sort((a, b) => b.date.localeCompare(a.date) || compareVersions(b.version, a.version));
 
@@ -106,6 +117,7 @@ export function getApps(opts: { includeHidden?: boolean } = {}): App[] {
     }
     cache = slugs
       .map(loadOne)
+      .filter((a): a is App => a !== null)
       .sort((a, b) => a.order - b.order || b.latest.date.localeCompare(a.latest.date) || a.name.localeCompare(b.name));
   }
   return opts.includeHidden ? cache : cache.filter((a) => !a.hidden && !a.template);
