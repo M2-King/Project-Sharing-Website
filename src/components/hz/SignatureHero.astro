@@ -11,6 +11,12 @@ const { lang } = Astro.props;
 const s = t[lang];
 const apps = getApps();
 const newest = latestReleases(1)[0];
+const kicker = [
+  s.heroKicker,
+  s.heroCount(apps.length),
+  s.platformCount(platformsOf(apps).length),
+  ...(newest ? [s.kickerLatest(newest.app.name, newest.release.version)] : []),
+];
 ---
 <section class="sh" data-intro>
   <div class="sh-sky" aria-hidden="true">
@@ -27,19 +33,14 @@ const newest = latestReleases(1)[0];
         <span class="sig-tip"></span>
       </span>
     </h1>
-    <p class="sh-kicker reveal" style="--at:1250">
-      <span class="mono">{s.heroKicker}</span>
-      <span class="dot" aria-hidden="true"></span>
-      <span class="mono">{s.statLine(apps.length, platformsOf(apps).length)}</span>
+    <p class="sh-kicker eyebrow reveal" style="--at:1250">
       {
-        newest && (
+        kicker.map((item, i) => (
           <>
-            <span class="dot" aria-hidden="true" />
-            <span class="mono">
-              {newest.app.name} {newest.release.version} · {formatDate(newest.release.date, lang)}
-            </span>
+            {i > 0 && <span class:list={['dot', { 'k-lead': i === 1 }]} aria-hidden="true" />}
+            <span class:list={{ 'k-lead': i === 0 }}>{item}</span>
           </>
-        )
+        ))
       }
     </p>
   </div>
@@ -229,7 +230,12 @@ const newest = latestReleases(1)[0];
     align-items: center;
     gap: 8px 14px;
     color: var(--text-2);
-    text-transform: uppercase;
+  }
+  /* Phones: drop the general first item so the facts fit on one line. */
+  @media (max-width: 560px) {
+    .k-lead {
+      display: none;
+    }
   }
   .dot {
     width: 4px;

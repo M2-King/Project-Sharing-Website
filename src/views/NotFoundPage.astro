@@ -22,7 +22,7 @@ const apps = getApps();
       <span class="halo g1"></span>
     </div>
     <div class="wrap nf-in">
-      <p class="mono nf-kick reveal" style="--at:0">Error 404</p>
+      <p class="eyebrow nf-kick reveal" style="--at:0">Error 404</p>
       <BigTitle as="p" text="404" size="xl" class="nf-num" at={60} />
       <h1 class="display d-md nf-title reveal" style="--at:420">{s.notFoundTitle}</h1>
       <p class="lead nf-text reveal" style="--at:520">{s.notFoundText}</p>
@@ -92,8 +92,6 @@ const apps = getApps();
     align-items: center;
   }
   .nf-kick {
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
     color: var(--text-2);
   }
   .nf-in :global(.nf-num) {

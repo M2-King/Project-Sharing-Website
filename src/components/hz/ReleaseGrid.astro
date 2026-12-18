@@ -27,7 +27,7 @@ const colors = await Promise.all(rows.map((r) => appColors(r.app)));
                 {app.name} <span class="num">{release.version}</span>
               </span>
             </span>
-            <span class="rg-date mono">{formatDate(release.date, lang)} · {[...new Set(release.files.map((f) => PLATFORM_LABEL[f.platform]))].join(' / ')}</span>
+            <span class="rg-date eyebrow">{formatDate(release.date, lang)} · {[...new Set(release.files.map((f) => PLATFORM_LABEL[f.platform]))].join(' / ')}</span>
             {release.notes && <span class="rg-notes">{pick(release.notes, lang)}</span>}
             <span class="rg-go">
               {s.tabVersions}

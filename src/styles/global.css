@@ -242,7 +242,9 @@ button {
   /* Adds a small space between Chinese and Latin letters where the text has none (newer browsers). */
   text-autospace: normal;
 }
-:lang(zh) .mono {
+:lang(zh) .eyebrow {
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: 0.04em;
 }
 :lang(zh) .lead {
@@ -253,10 +255,29 @@ button {
   line-height: 1.5;
   color: var(--text-2);
 }
-.mono {
-  font-family: var(--font-mono);
+/* Small labels above or beside content (kickers, dates, platform lists, stat names).
+   Same font as the text, semi-bold, small capitals in English; calmer spacing in Chinese. */
+.eyebrow {
+  font-family: var(--font);
   font-size: 12px;
-  letter-spacing: 0.02em;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+/* No lone word or character on the last line of a paragraph; short centred text gets even lines. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+.center,
+.lead,
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 .center {
   text-align: center;

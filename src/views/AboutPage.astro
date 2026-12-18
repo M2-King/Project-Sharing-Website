@@ -41,7 +41,7 @@ if (site.contact.email) contact.push({ href: `mailto:${site.contact.email}`, lab
       <span class="halo g2"></span>
     </div>
     <div class="wrap abh-in">
-      <p class="mono abh-kick reveal" style="--at:0">{s.aboutPageTitle} · timking.org</p>
+      <p class="eyebrow abh-kick reveal" style="--at:0">{s.aboutPageTitle} · timking.org</p>
       <div class="abh-title">
         <BigTitle as="h1" text={s.hello} size="xl" at={80} />
         <p class="abh-sig reveal" style="--at:650" aria-hidden="true">Tim King</p>
@@ -75,7 +75,7 @@ if (site.contact.email) contact.push({ href: `mailto:${site.contact.email}`, lab
             <span class="stat-n display" data-scramble>
               {st.n}
             </span>
-            <span class="stat-l mono">{st.label}</span>
+            <span class="stat-l eyebrow">{st.label}</span>
           </li>
         ))
       }
@@ -87,7 +87,7 @@ if (site.contact.email) contact.push({ href: `mailto:${site.contact.email}`, lab
           <div class="cards">
             {doc.sections.map((sec, i) => (
               <article class="card reveal" style={`--i:${i % 2}`}>
-                <span class="card-n mono">{String(i + 1).padStart(2, '0')}</span>
+                <span class="card-n eyebrow">{String(i + 1).padStart(2, '0')}</span>
                 <h2 class="card-t">{sec.title}</h2>
                 <div class="prose" set:html={sec.html} />
               </article>
@@ -165,8 +165,6 @@ if (site.contact.email) contact.push({ href: `mailto:${site.contact.email}`, lab
     align-items: center;
   }
   .abh-kick {
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
     color: var(--text-2);
     margin-bottom: 22px;
   }
@@ -244,8 +242,6 @@ if (site.contact.email) contact.push({ href: `mailto:${site.contact.email}`, lab
     font-weight: 400;
   }
   .stat-l {
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
     color: var(--text-2);
   }
   @media (max-width: 520px) {

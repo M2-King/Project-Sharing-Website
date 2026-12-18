@@ -53,6 +53,8 @@ const en = {
   heroKicker: 'Apps & projects',
   heroIntro: 'Apps I make for Windows, Apple devices, Android and the web. Free to download, and every past version stays here.',
   heroLatest: 'Latest release',
+  platformCount: (n: number) => `${n} ${n === 1 ? 'platform' : 'platforms'}`,
+  kickerLatest: (name: string, v: string) => `Latest: ${name} ${v}`,
   heroCount: (n: number) => (n === 1 ? '1 app' : `${n} apps`),
 
   appsTitle: 'Apps',
@@ -176,6 +178,8 @@ const zh: Dict = {
   heroKicker: '应用与项目',
   heroIntro: '这里是我为 Windows、Apple 设备、Android 和网页做的应用。免费下载，旧版本也一直保留。',
   heroLatest: '最新发布',
+  platformCount: (n: number) => `${n} 个平台`,
+  kickerLatest: (name: string, v: string) => `最新 ${name} ${v}`,
   heroCount: (n: number) => `${n} 个应用`,
 
   appsTitle: '应用',
