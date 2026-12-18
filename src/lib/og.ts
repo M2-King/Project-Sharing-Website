@@ -61,7 +61,7 @@ export async function appOgImage(app: App): Promise<Buffer> {
       { display: 'flex', flexDirection: 'column', justifyContent: 'center', width: 716, height: 630, marginLeft: 72, marginRight: 40, flexShrink: 0 },
       h('div', { fontSize: 22, fontWeight: 800, letterSpacing: 4, color: 'rgba(255,255,255,0.7)' }, `TIMKING.ORG · ${s.navApps.toUpperCase()}`),
       h('div', { fontFamily: 'Anton', fontSize: nameSize, lineHeight: 1, marginTop: 18, textTransform: 'uppercase' }, app.name.toUpperCase()),
-      h('div', { fontSize: 38, fontWeight: 500, marginTop: 18, color: 'rgba(255,255,255,0.9)', lineHeight: 1.25 }, pick(app.tagline, 'en')),
+      h('div', { fontSize: 38, fontWeight: 500, marginTop: 18, color: 'rgba(255,255,255,0.9)', lineHeight: 1.25 }, pick(app.tagline, 'en').replace(/(\w)-(\w)/g, '$1-\u2060$2')),
       h(
         'div',
         { display: 'flex', marginTop: 34, fontSize: 24, fontWeight: 800, color: c.btn },
