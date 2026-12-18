@@ -113,7 +113,15 @@ const lines = Array.from({ length: 6 }, (_, i) => {
       <div class="ah-frame" style={`view-transition-name:shot-${app.slug}`}>
         {
           shot ? (
-            <Image src={shot.image} alt="" width={1200} densities={[1, 2]} format="webp" loading="eager" />
+            <Image
+              src={shot.image}
+              alt=""
+              widths={[480, 720, 1040, 1560, 2080].filter((w) => w <= shot.image.width)}
+              sizes="(max-width: 1100px) calc(100vw - 32px), 1040px"
+              format="webp"
+              loading="eager"
+              fetchpriority="high"
+            />
           ) : (
             <span class="ah-plate">
               <AppIcon app={app} size={220} />

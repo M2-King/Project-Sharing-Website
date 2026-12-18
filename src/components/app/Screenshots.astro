@@ -36,8 +36,10 @@ const shots = await Promise.all(
                 <Image
                   src={shot.image}
                   alt={shot.caption || `${app.name} screenshot ${i + 1}`}
+                  width={Math.round(HEIGHT * shot.ratio)}
                   height={HEIGHT}
-                  densities={[1, 2]}
+                  widths={[300, 520, 880, 1040].map((h) => Math.round(h * shot.ratio)).filter((w) => w <= shot.image.width)}
+                  sizes={`(max-width: 812px) ${Math.round(260 * shot.ratio)}px, ${Math.round(440 * shot.ratio)}px`}
                   format="webp"
                   loading="lazy"
                 />
