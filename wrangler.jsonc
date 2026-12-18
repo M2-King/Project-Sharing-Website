@@ -20,5 +20,6 @@
   // Logs in the Cloudflare dashboard (Worker › Observability), useful if feedback stops arriving.
   "observability": { "enabled": true }
   // The Bark key is a secret, set once in the dashboard: Worker › Settings › Variables and Secrets
-  // › Add › Type "Secret", name BARK_KEY. Never put it in this file.
+  // › Add › Type "Secret", name BARK_KEY. Several devices: separate the keys with commas.
+  // Never put it in this file.
 }

@@ -80,6 +80,15 @@ export const appSchema = z
       })
       .strict()
       .default({}),
+    /** For iPhone/iPad apps installed with a signing tool: the site then publishes an AltStore / SideStore
+     *  source at /apps/<slug>/source.json, so the tool can offer updates. */
+    ios: z
+      .object({
+        bundleId: z.string().regex(/^[A-Za-z0-9.-]+$/, 'use the app\'s bundle identifier, e.g. com.example.app'),
+        minVersion: z.string().regex(/^\d+(\.\d+)*$/, 'use a version like 17.0').optional(),
+      })
+      .strict()
+      .optional(),
     platforms: z.array(z.enum(PLATFORMS)).min(1),
     status: z.enum(STATUSES),
     order: z.number().int().default(100),

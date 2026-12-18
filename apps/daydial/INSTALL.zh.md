@@ -9,7 +9,7 @@ iPhone 和 iPad 用同一个 **.ipa**。它没有签名，需要用你自己的�
 **以后自动收到更新：** 如果你的签名工具支持「源 / Source」（AltStore、SideStore、ESign、Feather 等），把下面这个地址加进去，有新版本时会提示你。重新签名安装新版本，数据会保留。
 
 ```
-https://github.com/M2-King/daydial-releases/releases/latest/download/source.json
+https://timking.org/apps/daydial/source.json
 ```
 
 ## macOS

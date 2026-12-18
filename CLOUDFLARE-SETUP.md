@@ -143,6 +143,17 @@ Now make **www** forward to the main address, so there is only one:
 
 ---
 
+## Step 5. Feedback to your phone with Bark (2 minutes)
+
+1. Open the Worker **timking** › **Settings** › **Variables and Secrets** › **Add**.
+2. Type: **Secret**. Name: `BARK_KEY`. Value: your Bark key, the part after `https://api.day.app/`
+   in the Bark app. For iPhone and iPad, put both keys separated by a comma: `iphoneKey,ipadKey`.
+3. Click **Save** (or **Deploy**).
+4. On timking.org, click **反馈 / Feedback** at the bottom of a page and send a test. It should
+   arrive on every device within seconds.
+
+---
+
 ## Check that everything works
 
 - https://timking.org shows the site.

@@ -9,7 +9,7 @@ iPhone and iPad use the same **.ipa**. It isn't signed, so you install it with y
 **Get updates automatically:** if your signing tool supports sources (AltStore, SideStore, ESign, Feather and others), add this address and it will tell you about new versions. Re-signing a new version keeps your data.
 
 ```
-https://github.com/M2-King/daydial-releases/releases/latest/download/source.json
+https://timking.org/apps/daydial/source.json
 ```
 
 ## macOS

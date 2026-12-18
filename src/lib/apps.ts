@@ -5,6 +5,7 @@ import type { ImageMetadata } from 'astro';
 import { appSchema, formatIssues, type AppJson, type Localized, type Platform, type Release } from './schema';
 import { readLocalized, renderReadme, renderInstall, renderChangelog } from './markdown';
 import { pick, type Lang } from './i18n';
+import { site } from '../site.config';
 
 const ROOT = process.cwd();
 export const APPS_DIR = path.join(ROOT, 'apps');
@@ -74,6 +75,12 @@ function loadOne(slug: string): App | null {
   const icon = iconModules[iconKey]?.default;
   if (!icon) problems.push(`icon "${data.icon}" was not found in apps/${slug}/`);
   if (problems.length) throw new Error(`${where} is not valid:\n${problems.map((p) => `  • ${p}`).join('\n')}`);
+
+  const offsite = data.releases.flatMap((r) => r.files).filter((f) => f.kind === 'download' && !f.url.startsWith(`${site.downloadsHost}/`));
+  if (offsite.length && !warned.has(`${slug}:offsite`)) {
+    warned.add(`${slug}:offsite`);
+    console.warn(`apps/${slug}: ${offsite.length} download(s) are not on ${site.downloadsHost}. Move them with: npm run app:mirror -- ${slug}`);
+  }
 
   if (data.releases.length === 0) {
     if (!warned.has(slug)) {

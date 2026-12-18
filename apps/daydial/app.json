@@ -24,13 +24,11 @@
     "macos",
     "windows"
   ],
+  "ios": {
+    "bundleId": "com.daydial.app",
+    "minVersion": "17.0"
+  },
   "status": "beta",
-  "links": [
-    {
-      "label": "GitHub Releases",
-      "url": "https://github.com/M2-King/daydial-releases/releases"
-    }
-  ],
   "releases": [
     {
       "version": "0.4.6",

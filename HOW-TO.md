@@ -131,6 +131,26 @@ Run `npm run app:release` with nothing after it to see all options.
 (R2 › `timking-downloads`, into the folder `photo-tidy/1.0.0/`), then run the command with
 `--skip-upload`.
 
+### All downloads come from dl.timking.org
+
+Every download link should point to `https://dl.timking.org/…`. `app:release` always does this.
+If an app's `app.json` still has links somewhere else (for example to GitHub, like DayDial at
+first), copy them over with one command:
+
+```bash
+npm run app:mirror -- daydial
+```
+
+It downloads each file, checks it matches the recorded SHA-256, uploads it to dl.timking.org,
+changes the link, then commits and pushes. If it stops halfway, run it again: finished files are
+kept. `npm run build` prints a warning when a link is not on dl.timking.org.
+
+### iPhone / iPad apps: update source
+
+For an app with `"ios": { "bundleId": "…", "minVersion": "17.0" }` in its `app.json`, the site
+publishes an AltStore / SideStore source at `https://timking.org/apps/<name>/source.json`. Signing
+tools that support sources use it to offer new versions. It updates by itself with every release.
+
 ---
 
 ## 5. Change things
@@ -184,6 +204,20 @@ Add a file entry by hand in `app.json`, with `"kind": "link"`:
 
 Delete it from `releases` in `app.json` and push. The file stays in R2. Delete it in the Cloudflare
 dashboard too if you want it gone.
+
+---
+
+### Feedback (Bark)
+
+The **Feedback** button on the site sends friends' messages to your phone with
+[Bark](https://bark.day.app). The Bark key is stored in Cloudflare, not in this project:
+
+1. Cloudflare › **Workers & Pages** › **timking** › **Settings** › **Variables and Secrets** › **Add**.
+2. Type **Secret**, name `BARK_KEY`, value: your key (the part after `https://api.day.app/` in the
+   Bark app). For several devices, put all keys separated by commas: `iphoneKey,ipadKey`.
+3. Save. Messages arrive right away; nothing needs to be rebuilt.
+
+Each visitor can send at most 5 messages a minute. The code is in `worker/index.ts`.
 
 ---
 

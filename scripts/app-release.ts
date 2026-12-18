@@ -3,15 +3,15 @@
 // opens the CHANGELOG for you to fill in, then commits and pushes (which deploys the site).
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { PLATFORMS, type Platform } from '../src/lib/schema';
 import { formatSize, PLATFORM_LABEL } from '../src/lib/i18n';
 import { site } from '../src/site.config';
 import {
-  appDir, ask, bold, capture, checkAppJson, closePrompts, cyan, dim, done, fail, interactive, parseArgs, readAppJson, ROOT, run,
+  appDir, ask, bold, checkAppJson, closePrompts, cyan, dim, done, fail, interactive, parseArgs, readAppJson, ROOT, run,
   step, today, VERSION_RE, warn, writeAppJson, yellow,
 } from './lib/common';
+import { commitAndPush, contentTypeFor, downloadKey, downloadUrl, MAX_UPLOAD, sha256, testBuild, wranglerPutArgs } from './lib/publish';
 
 const HELP = `
 ${bold('npm run app:release <slug> <version> <file...>')}
@@ -58,7 +58,6 @@ if (forcedPlatform && !appPlatforms.includes(forcedPlatform as Platform))
   fail(`${app.name} is not set up for ${forcedPlatform}. Add "${forcedPlatform}" to "platforms" in apps/${slug}/app.json first.`);
 
 // ── Look at each file ──
-const MAX_UPLOAD = 300 * 1024 * 1024; // wrangler's upload limit
 const BY_EXT: [RegExp, Platform[]][] = [
   [/\.(exe|msi|msix|msixbundle|appx|appxbundle|appinstaller)$/i, ['windows']],
   [/\.(dmg|pkg)$/i, ['macos']],
@@ -80,17 +79,6 @@ const ARCH: [RegExp, string][] = [
   [/(^|[^a-z0-9])(x86|ia32|i386|win32)([^a-z0-9]|$)/i, 'x86'],
   [/universal/i, 'universal'],
 ];
-const CONTENT_TYPE: [RegExp, string][] = [
-  [/\.zip$/i, 'application/zip'],
-  [/\.exe$/i, 'application/vnd.microsoft.portable-executable'],
-  [/\.msi$/i, 'application/x-msi'],
-  [/\.(msix|msixbundle|appx|appxbundle)$/i, 'application/msix'],
-  [/\.dmg$/i, 'application/x-apple-diskimage'],
-  [/\.apk$/i, 'application/vnd.android.package-archive'],
-  [/\.7z$/i, 'application/x-7z-compressed'],
-  [/\.(tar\.gz|tgz)$/i, 'application/gzip'],
-  [/\.deb$/i, 'application/vnd.debian.binary-package'],
-];
 
 async function guessPlatform(name: string): Promise<Platform> {
   if (forcedPlatform) return forcedPlatform as Platform;
@@ -111,15 +99,6 @@ async function guessPlatform(name: string): Promise<Platform> {
   }
 }
 
-function sha256(file: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const hash = crypto.createHash('sha256');
-    fs.createReadStream(file)
-      .on('data', (d) => hash.update(d))
-      .on('end', () => resolve(hash.digest('hex')))
-      .on('error', reject);
-  });
-}
 
 interface Planned {
   local: string;
@@ -149,13 +128,13 @@ for (const p of filePaths) {
   planned.push({
     local,
     name,
-    key: `${slug}/${version}/${name}`,
-    url: `${site.downloadsHost}/${slug}/${version}/${encodeURIComponent(name)}`,
+    key: downloadKey(slug, version, name),
+    url: downloadUrl(slug, version, name),
     size,
     sha256: await sha256(local),
     platform,
     arch,
-    contentType: CONTENT_TYPE.find(([re]) => re.test(name))?.[1] ?? 'application/octet-stream',
+    contentType: contentTypeFor(name),
   });
 }
 
@@ -168,14 +147,7 @@ console.log('');
 
 // ── Upload ──
 const skipUpload = Boolean(options['skip-upload']);
-const wrangler = (f: Planned) => [
-  '--yes', 'wrangler@4', 'r2', 'object', 'put', `${site.r2Bucket}/${f.key}`,
-  '--file', f.local,
-  '--content-type', f.contentType,
-  '--content-disposition', 'attachment',
-  '--cache-control', 'public, max-age=31536000, immutable',
-  '--remote',
-];
+const wrangler = (f: Planned) => wranglerPutArgs(f.key, f.local, f.name);
 if (dryRun) {
   console.log(bold('Dry run: nothing was uploaded or changed. These commands would run:'));
   if (!skipUpload) for (const f of planned) console.log(dim(`  npx ${wrangler(f).map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ')}`));
@@ -270,26 +242,16 @@ closePrompts();
 
 // ── Test build, commit, push ──
 if (!options['skip-build']) {
-  step('Test-building the site…');
-  const build = process.platform === 'win32'
-    ? spawnSync('npm run build', { encoding: 'utf8', shell: true })
-    : spawnSync('npm', ['run', 'build'], { encoding: 'utf8' });
-  if (build.status !== 0) {
-    console.log(`${build.stdout ?? ''}${build.stderr ?? ''}`.trim().split('\n').slice(-40).join('\n'));
+  if (!testBuild()) {
     fs.writeFileSync(path.join(appDir(slug), 'app.json'), before);
     fail(`The site did not build, so nothing was committed and app.json was put back. Fix the error above, then run the same command again with --skip-upload.`);
   }
-  done('Site builds');
 }
 if (options['skip-push']) {
   done(`Done. Not committed (--skip-push). Commit apps/${slug}/ yourself when ready.`);
   process.exit(0);
 }
-if (capture('git', ['rev-parse', '--is-inside-work-tree']) !== 'true') fail('This folder is not a git repository, so nothing was committed.');
-run('git', ['add', '--', `apps/${slug}`]);
-if (run('git', ['commit', '-m', `${app.name} ${version}`, '--', `apps/${slug}`]) !== 0) fail('git commit failed (see above).');
-step('Pushing…');
-if (run('git', ['push']) !== 0) fail(`The commit was made but git push failed. Run ${bold('git push')} again when you're online.`);
+commitAndPush([`apps/${slug}`], `${app.name} ${version}`);
 done(`${app.name} ${version} is published. The site updates in about a minute:`);
 console.log(`  ${cyan(`${site.url}/apps/${slug}`)}\n`);
 

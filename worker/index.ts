@@ -7,7 +7,8 @@
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
-  /** Bark device key (the part after https://api.day.app/ in the Bark app). Secret. */
+  /** Bark device key(s): the part after https://api.day.app/ in the Bark app. Secret.
+   *  Several devices (e.g. iPhone and iPad): separate the keys with commas. */
   BARK_KEY?: string;
   /** Only for a self-hosted Bark server. Default: https://api.day.app */
   BARK_SERVER?: string;
@@ -53,7 +54,8 @@ async function feedback(request: Request, env: Env): Promise<Response> {
     const { success } = await env.FEEDBACK_LIMIT.limit({ key: ip });
     if (!success) return json(429, { error: 'rate' });
   }
-  if (!env.BARK_KEY) return json(503, { error: 'off' });
+  const keys = (env.BARK_KEY || '').split(/[\s,;]+/).filter(Boolean);
+  if (!keys.length) return json(503, { error: 'off' });
 
   const zh = lang.startsWith('zh');
   const lines = [message];
@@ -62,19 +64,24 @@ async function feedback(request: Request, env: Env): Promise<Response> {
   const server = (env.BARK_SERVER || 'https://api.day.app').replace(/\/+$/, '');
   const origin_ = new URL(request.url).origin;
 
-  const res = await fetch(`${server}/push`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify({
-      device_key: env.BARK_KEY,
-      title: `${zh ? '反馈' : 'Feedback'} · ${app || 'timking.org'}`,
-      body: lines.join('\n'),
-      group: 'timking.org',
-      icon: `${origin_}/apple-touch-icon.png`,
-      ...(page.startsWith(origin_) ? { url: page } : {}),
-    }),
-  });
-  if (!res.ok) return json(502, { error: 'bark' });
+  const payload = {
+    title: `${zh ? '反馈' : 'Feedback'} · ${app || 'timking.org'}`,
+    body: lines.join('\n'),
+    group: 'timking.org',
+    icon: `${origin_}/apple-touch-icon.png`,
+    ...(page.startsWith(origin_) ? { url: page } : {}),
+  };
+  // One push per device, all at once. It counts as sent if at least one device got it.
+  const results = await Promise.allSettled(
+    keys.map((key) =>
+      fetch(`${server}/push`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ device_key: key, ...payload }),
+      }),
+    ),
+  );
+  if (!results.some((r) => r.status === 'fulfilled' && r.value.ok)) return json(502, { error: 'bark' });
   return json(200, { ok: true });
 }
 
