@@ -45,9 +45,9 @@ const text = {
       <span class="eyebrow">{s.feedbackContact}</span>
       <input name="contact" type="text" maxlength="200" autocomplete="name" placeholder={s.feedbackContactPh} />
     </label>
-    <!-- Left empty by people; bots that fill every field are ignored. -->
+    <!-- Left empty by people; bots that fill every field are ignored. The odd name keeps browser autofill away. -->
     <div class="fb-trap" aria-hidden="true">
-      <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+      <label>Leave empty <input name="hp_x7" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" /></label>
     </div>
 
     <div class="fb-foot">
@@ -117,7 +117,7 @@ const text = {
             app: field('app').value,
             message,
             contact: field('contact').value.trim(),
-            website: field('website').value,
+            hp: field('hp_x7').value,
             page: location.href,
             lang: document.documentElement.lang,
             t: Date.now() - openedAt,

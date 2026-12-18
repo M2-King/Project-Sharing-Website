@@ -1,8 +1,12 @@
 // The site's server side. Cloudflare serves every page and file straight from dist/; only
 // /api/* runs this code (see "run_worker_first" in wrangler.jsonc).
 //
-// POST /api/feedback: the "Send feedback" form. Checks the message, then pushes it to Bark
-// (https://bark.day.app) on Tim's iPhone. The Bark key is a Cloudflare secret named BARK_KEY,
+// POST /api/feedback       the "Send feedback" form: checks the message, then pushes it with Bark
+//                          (https://bark.day.app) to Tim's devices.
+// GET  /api/status         is feedback set up? Variable names and a device count, never key values.
+// GET  /api/status?test=1  also sends a test notification and shows Bark's answer for each device.
+//
+// The Bark key is a Cloudflare secret named BARK_KEY (set with `npx wrangler secret put BARK_KEY`),
 // never part of the website's code.
 
 interface Env {
@@ -18,18 +22,8 @@ interface Env {
   CF_VERSION_METADATA?: { id: string; tag?: string; timestamp?: string };
 }
 
-/** GET /api/status: is feedback set up? Shows variable NAMES and a device count, never key values. */
-function status(env: Env): Response {
-  const devices = barkKeys(env.BARK_KEY).length;
-  return json(200, {
-    feedback: devices ? `on (${devices} device${devices > 1 ? 's' : ''})` : 'off: no BARK_KEY found',
-    variables: Object.keys(env).filter((k) => !['ASSETS', 'FEEDBACK_LIMIT', 'CF_VERSION_METADATA'].includes(k)),
-    deployed: env.CF_VERSION_METADATA?.timestamp ?? 'unknown',
-  });
-}
-
 const json = (status: number, body: Record<string, unknown>) =>
-  new Response(JSON.stringify(body), {
+  new Response(JSON.stringify(body, null, 2), {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
   });
@@ -49,12 +43,79 @@ function barkKeys(value = ''): string[] {
     .filter((key) => /^[A-Za-z0-9_-]{8,}$/.test(key));
 }
 
+interface PushResult {
+  device: number;
+  delivered: boolean;
+  /** Bark's own answer, e.g. "success" or why it refused. */
+  bark: string;
+}
+
+/** Send one notification to every device. Bark answers {"code":200,"message":"success"} when it worked. */
+async function pushAll(env: Env, payload: Record<string, unknown>): Promise<PushResult[]> {
+  const server = (env.BARK_SERVER || 'https://api.day.app').replace(/\/+$/, '');
+  return Promise.all(
+    barkKeys(env.BARK_KEY).map(async (key, i): Promise<PushResult> => {
+      const device = i + 1;
+      try {
+        const res = await fetch(`${server}/push`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify({ device_key: key, ...payload }),
+        });
+        const text = await res.text();
+        let code = res.status;
+        let message = text.slice(0, 200);
+        try {
+          const body = JSON.parse(text) as { code?: number; message?: string };
+          code = body.code ?? code;
+          message = body.message ?? message;
+        } catch {
+          // not JSON: keep the raw text
+        }
+        const delivered = res.ok && code === 200;
+        // Shown in Cloudflare › Worker › Observability › Logs. Never logs the key.
+        console.log(`Bark device ${device}: HTTP ${res.status}, code ${code}, ${message}`);
+        return { device, delivered, bark: `HTTP ${res.status}: ${message}` };
+      } catch (e) {
+        console.log(`Bark device ${device}: request failed, ${(e as Error).message}`);
+        return { device, delivered: false, bark: `request failed: ${(e as Error).message}` };
+      }
+    }),
+  );
+}
+
+async function limited(request: Request, env: Env, scope: string): Promise<boolean> {
+  if (!env.FEEDBACK_LIMIT) return false;
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const { success } = await env.FEEDBACK_LIMIT.limit({ key: `${scope}:${ip}` });
+  return !success;
+}
+
+async function status(request: Request, env: Env): Promise<Response> {
+  const devices = barkKeys(env.BARK_KEY).length;
+  const body: Record<string, unknown> = {
+    feedback: devices ? `on (${devices} device${devices > 1 ? 's' : ''})` : 'off: no BARK_KEY found',
+    variables: Object.keys(env).filter((k) => !['ASSETS', 'FEEDBACK_LIMIT', 'CF_VERSION_METADATA'].includes(k)),
+    deployed: env.CF_VERSION_METADATA?.timestamp ?? 'unknown',
+  };
+  if (new URL(request.url).searchParams.has('test') && devices) {
+    if (await limited(request, env, 'test')) return json(429, { ...body, test: 'too many tests, wait a minute' });
+    body.test = await pushAll(env, {
+      title: 'timking.org',
+      body: '测试通知：如果你看到这条，反馈推送正常。',
+      group: 'timking.org',
+    });
+  }
+  return json(200, body);
+}
+
 async function feedback(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return json(405, { error: 'method' });
 
   // Only the site's own pages may send (stops other websites posting through visitors' browsers).
   const origin = request.headers.get('Origin');
-  if (origin && origin !== new URL(request.url).origin) return json(403, { error: 'origin' });
+  const self = new URL(request.url).origin;
+  if (origin && origin !== self) return json(403, { error: 'origin' });
   if (Number(request.headers.get('Content-Length') || 0) > 16_000) return json(413, { error: 'size' });
 
   let data: Record<string, unknown>;
@@ -70,51 +131,37 @@ async function feedback(request: Request, env: Env): Promise<Response> {
   const page = clip(data.page, 300);
   const lang = clip(data.lang, 10);
 
-  // Bots: they fill the hidden field, or send within moments of loading. Pretend it worked.
-  if (clip(data.website, 200) || Number(data.t) < 2500) return json(200, { ok: true });
-  if (message.length < 2) return json(400, { error: 'short' });
-
-  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  if (env.FEEDBACK_LIMIT) {
-    const { success } = await env.FEEDBACK_LIMIT.limit({ key: ip });
-    if (!success) return json(429, { error: 'rate' });
+  // Bots fill the hidden field, or send faster than a person can type. Pretend it worked.
+  if (clip(data.hp, 200) || Number(data.t) < 800) {
+    console.log('Feedback dropped as a bot (hidden field filled or sent too fast)');
+    return json(200, { ok: true });
   }
-  const keys = barkKeys(env.BARK_KEY);
-  if (!keys.length) return json(503, { error: 'off' });
+  if (message.length < 2) return json(400, { error: 'short' });
+  if (await limited(request, env, 'feedback')) return json(429, { error: 'rate' });
+  if (!barkKeys(env.BARK_KEY).length) return json(503, { error: 'off' });
 
   const zh = lang.startsWith('zh');
   const lines = [message];
   if (contact) lines.push('', `${zh ? '联系：' : 'Contact: '}${contact}`);
   if (page) lines.push(`${zh ? '页面：' : 'Page: '}${page}`);
-  const server = (env.BARK_SERVER || 'https://api.day.app').replace(/\/+$/, '');
-  const origin_ = new URL(request.url).origin;
 
-  const payload = {
+  const results = await pushAll(env, {
     title: `${zh ? '反馈' : 'Feedback'} · ${app || 'timking.org'}`,
     body: lines.join('\n'),
     group: 'timking.org',
-    icon: `${origin_}/apple-touch-icon.png`,
-    ...(page.startsWith(origin_) ? { url: page } : {}),
-  };
-  // One push per device, all at once. It counts as sent if at least one device got it.
-  const results = await Promise.allSettled(
-    keys.map((key) =>
-      fetch(`${server}/push`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({ device_key: key, ...payload }),
-      }),
-    ),
-  );
-  if (!results.some((r) => r.status === 'fulfilled' && r.value.ok)) return json(502, { error: 'bark' });
-  return json(200, { ok: true });
+    icon: `${self}/apple-touch-icon.png`,
+    ...(page.startsWith(self) ? { url: page } : {}),
+  });
+  // Counts as sent if at least one device got it.
+  if (!results.some((r) => r.delivered)) return json(502, { error: 'bark', results });
+  return json(200, { ok: true, delivered: results.filter((r) => r.delivered).length });
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/feedback') return feedback(request, env);
-    if (pathname === '/api/status') return status(env);
+    if (pathname === '/api/status') return status(request, env);
     if (pathname.startsWith('/api/')) return json(404, { error: 'not found' });
     return env.ASSETS.fetch(request);
   },
