@@ -24,6 +24,19 @@ const json = (status: number, body: Record<string, unknown>) =>
 
 const clip = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
+/** Read the Bark key(s). Accepts "key", "key1,key2", "iPhone: key1, iPad: key2" (labels are ignored)
+ *  and full Bark URLs such as https://api.day.app/key/. One entry per comma, semicolon or line. */
+function barkKeys(value = ''): string[] {
+  return value
+    .split(/[,;，；\n]+/)
+    .map((entry) => {
+      const url = entry.match(/\/\/[^/\s]+\/([A-Za-z0-9_-]+)/);
+      if (url) return url[1];
+      return entry.split(/[:：\s]+/).filter(Boolean).pop() ?? '';
+    })
+    .filter((key) => /^[A-Za-z0-9_-]{8,}$/.test(key));
+}
+
 async function feedback(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') return json(405, { error: 'method' });
 
@@ -54,7 +67,7 @@ async function feedback(request: Request, env: Env): Promise<Response> {
     const { success } = await env.FEEDBACK_LIMIT.limit({ key: ip });
     if (!success) return json(429, { error: 'rate' });
   }
-  const keys = (env.BARK_KEY || '').split(/[\s,;]+/).filter(Boolean);
+  const keys = barkKeys(env.BARK_KEY);
   if (!keys.length) return json(503, { error: 'off' });
 
   const zh = lang.startsWith('zh');
