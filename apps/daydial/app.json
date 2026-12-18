@@ -45,21 +45,70 @@
       }
     },
     {
-      "file": "03-stats.png",
+      "file": "03-flight-route.png",
+      "caption": {
+        "en": "Flight mode: pick a destination that fits your focus time",
+        "zh": "航班模式：选一个刚好飞完这段专注的目的地"
+      }
+    },
+    {
+      "file": "04-flight-boarding.png",
+      "caption": {
+        "en": "Check in, then tear off the boarding stub",
+        "zh": "值机，然后撕下登机存根"
+      }
+    },
+    {
+      "file": "05-flight-flying.png",
+      "caption": {
+        "en": "Focus while the plane flies the route on a live map",
+        "zh": "专注时，飞机在实时地图上飞完全程"
+      }
+    },
+    {
+      "file": "06-launch-pad.jpg",
+      "caption": {
+        "en": "Launch mode: choose the satellites for this mission",
+        "zh": "发射模式：选这次任务要部署的卫星"
+      }
+    },
+    {
+      "file": "07-launch-ascent.jpg",
+      "caption": {
+        "en": "Lift-off: one focus session is one full rocket mission",
+        "zh": "点火升空：一次专注就是一次完整的发射任务"
+      }
+    },
+    {
+      "file": "08-launch-catch.jpg",
+      "caption": {
+        "en": "The booster flies back and the tower catches it",
+        "zh": "一级火箭飞回来，被发射塔接住"
+      }
+    },
+    {
+      "file": "09-launch-badge.jpg",
+      "caption": {
+        "en": "Finish and keep the mission badge",
+        "zh": "完成后，收下这次任务的徽章"
+      }
+    },
+    {
+      "file": "10-stats.png",
       "caption": {
         "en": "Stats: focus per day, time per course, upcoming quizzes",
         "zh": "统计：每天专注多久、每门课花的时间、接下来的小测"
       }
     },
     {
-      "file": "04-ideas.png",
+      "file": "11-ideas.png",
       "caption": {
         "en": "Ideas: write it down now, schedule it later",
         "zh": "想法：先记下来，之后再排进今天"
       }
     },
     {
-      "file": "05-today-light.png",
+      "file": "12-today-light.png",
       "caption": {
         "en": "Light mode, following your system",
         "zh": "浅色模式，跟随系统"
