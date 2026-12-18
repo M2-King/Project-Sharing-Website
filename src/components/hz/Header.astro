@@ -7,8 +7,10 @@ import { localePath, pick, t, type Lang } from '../../lib/i18n';
 interface Props {
   lang: Lang;
   altPath: string | null;
+  /** Current path without the /zh prefix, used to mark the active link. */
+  page?: string | null;
 }
-const { lang, altPath } = Astro.props;
+const { lang, altPath, page } = Astro.props;
 const s = t[lang];
 const home = localePath(lang, '/');
 const apps = getApps();
@@ -30,7 +32,7 @@ const apps = getApps();
       </button>
     </nav>
     <div class="hdr-right">
-      <a class="hdr-link about" href={localePath(lang, '/about')}>{s.navAbout}</a>
+      <a class="hdr-link about" href={localePath(lang, '/about')} aria-current={page === '/about' ? 'page' : undefined}>{s.navAbout}</a>
       {
         altPath && (
           <a class="pill pill--white pill--sm" href={altPath} data-set-lang={lang === 'en' ? 'zh' : 'en'} lang={lang === 'en' ? 'zh-CN' : 'en'}>
@@ -124,8 +126,14 @@ const apps = getApps();
     opacity: 0.85;
     transition: opacity var(--dur-1) var(--ease);
   }
-  .hdr-link:hover {
+  .hdr-link:hover,
+  .hdr-link[aria-current] {
     opacity: 1;
+  }
+  .hdr-link[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
   .hdr-right {
     margin-left: auto;

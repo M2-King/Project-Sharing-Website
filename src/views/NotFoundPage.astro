@@ -1,0 +1,143 @@
+---
+// 404 page. Cloudflare Pages serves the nearest 404.html, so /zh/... gets the Chinese one.
+// Each version also shows one line in the other language.
+import Base from '../layouts/Base.astro';
+import BigTitle from '../components/hz/BigTitle.astro';
+import AppIcon from '../components/AppIcon.astro';
+import Icon from '../components/Icon.astro';
+import { getApps } from '../lib/apps';
+import { HTML_LANG, localePath, t, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const other: Lang = lang === 'en' ? 'zh' : 'en';
+const apps = getApps();
+---
+<Base lang={lang} path={null} title={s.notFoundTitle} noindex>
+  <section class="nf" data-intro>
+    <div class="nf-sky" aria-hidden="true">
+      <span class="halo g1"></span>
+    </div>
+    <div class="wrap nf-in">
+      <p class="mono nf-kick reveal" style="--at:0">Error 404</p>
+      <BigTitle as="p" text="404" size="xl" class="nf-num" at={60} />
+      <h1 class="display d-md nf-title reveal" style="--at:420">{s.notFoundTitle}</h1>
+      <p class="lead nf-text reveal" style="--at:520">{s.notFoundText}</p>
+      <p class="nf-other reveal" style="--at:600" lang={HTML_LANG[other]}>
+        <a href={localePath(other, '/')}>{t[other].notFoundTitle} · {t[other].backHome}</a>
+      </p>
+      <div class="nf-actions reveal" style="--at:700">
+        <a class="pill pill--white pill--lg" href={localePath(lang, '/')}>
+          <Icon name="arrow-left" size={18} />
+          {s.backHome}
+        </a>
+        <button class="pill pill--lg" type="button" data-open-search>
+          <Icon name="search" size={18} />
+          {s.searchApps}
+        </button>
+      </div>
+      {
+        apps.length > 0 && (
+          <ul class="nf-apps reveal" style="--at:820">
+            {apps.map((a) => (
+              <li>
+                <a href={localePath(lang, `/apps/${a.slug}`)} aria-label={a.name}>
+                  <AppIcon app={a} size={52} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { playIntro } from '../scripts/motion';
+  const el = document.querySelector<HTMLElement>('.nf[data-intro]');
+  if (el) Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 700))]).then(() => playIntro(el));
+</script>
+
+<style>
+  .nf {
+    position: relative;
+    overflow: hidden;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding-block: 120px 72px;
+    text-align: center;
+  }
+  .nf-sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .g1 {
+    width: min(1000px, 150vw);
+    aspect-ratio: 1;
+    left: 50%;
+    top: 46%;
+    translate: -50% -50%;
+    --halo: rgba(120, 80, 255, 0.32);
+  }
+  .nf-in {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .nf-kick {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-2);
+  }
+  .nf-in :global(.nf-num) {
+    font-size: clamp(140px, 30vw, 360px);
+    line-height: 0.85;
+    margin-block: 12px 8px;
+    font-family: var(--font-display);
+  }
+  .nf-title {
+    margin-top: 8px;
+  }
+  .nf-text {
+    max-width: 30em;
+    margin-top: 16px;
+  }
+  .nf-other {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text-3, var(--text-2));
+  }
+  .nf-other a:hover {
+    color: var(--text);
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .nf-apps {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .nf-apps a {
+    display: block;
+    transition: transform var(--dur-2) var(--ease-out-back);
+  }
+  .nf-apps a:hover {
+    transform: translateY(-4px) scale(1.06);
+  }
+</style>

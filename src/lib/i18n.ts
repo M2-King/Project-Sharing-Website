@@ -142,6 +142,17 @@ const en = {
   notFoundTitle: 'Page not found',
   notFoundText: 'The page you asked for is not here. It may have moved.',
   backHome: 'All apps',
+  aboutPageTitle: 'About',
+  aboutDescription: 'Who makes these apps, how to install them safely, and where to report a bug.',
+  statApps: 'Apps',
+  statPlatforms: 'Platforms',
+  statVersions: 'Versions',
+  statSince: 'Sharing since',
+  theApps: 'The apps',
+  sayHello: 'Say hello',
+  contactGithub: 'GitHub',
+  contactEmail: 'Email',
+  searchApps: 'Search apps',
 };
 
 type Dict = typeof en;
@@ -254,6 +265,17 @@ const zh: Dict = {
   notFoundTitle: '页面不存在',
   notFoundText: '你要找的页面不在这里，可能已经移动了。',
   backHome: '全部应用',
+  aboutPageTitle: '关于',
+  aboutDescription: '谁在做这些应用、如何安全安装，以及在哪里反馈问题。',
+  statApps: '应用',
+  statPlatforms: '平台',
+  statVersions: '版本',
+  statSince: '分享始于',
+  theApps: '所有应用',
+  sayHello: '联系我',
+  contactGithub: 'GitHub',
+  contactEmail: '邮箱',
+  searchApps: '搜索应用',
 };
 
 export const t: Record<Lang, Dict> = { en, zh };

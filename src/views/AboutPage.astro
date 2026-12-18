@@ -1,0 +1,372 @@
+---
+// /about and /zh/about. The words come from content/about.md (and about.zh.md);
+// the numbers and the app list update themselves.
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import BigTitle from '../components/hz/BigTitle.astro';
+import AppIcon from '../components/AppIcon.astro';
+import Icon from '../components/Icon.astro';
+import { getApps, platformsOf } from '../lib/apps';
+import { readLocalized, renderReadme } from '../lib/markdown';
+import { localePath, pick, t, type Lang } from '../lib/i18n';
+import { site } from '../site.config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t[lang];
+const apps = getApps();
+const src = readLocalized(path.join(process.cwd(), 'content'), 'about', lang);
+const doc = src ? renderReadme(src.text, src.lang, src.file) : null;
+
+const versions = apps.reduce((n, a) => n + a.releases.length, 0);
+const firstYear = apps
+  .flatMap((a) => a.releases.map((r) => Number(r.date.slice(0, 4))))
+  .reduce((min, y) => Math.min(min, y), Infinity);
+const stats = [
+  { n: String(apps.length), label: s.statApps },
+  { n: String(platformsOf(apps).length), label: s.statPlatforms },
+  { n: String(versions), label: s.statVersions },
+  ...(Number.isFinite(firstYear) ? [{ n: String(firstYear), label: s.statSince }] : []),
+];
+const contact = [
+  site.contact.github && { href: site.contact.github, label: s.contactGithub, icon: 'github' as const, external: true },
+  site.contact.email && { href: `mailto:${site.contact.email}`, label: s.contactEmail, icon: 'mail' as const, external: false },
+].filter((c): c is NonNullable<typeof c> => Boolean(c));
+---
+<Base lang={lang} path="/about" title={s.aboutPageTitle} description={s.aboutDescription}>
+  <section class="abh" data-intro>
+    <div class="abh-sky" aria-hidden="true">
+      <span class="halo g1"></span>
+      <span class="halo g2"></span>
+    </div>
+    <div class="wrap abh-in">
+      <p class="mono abh-kick reveal" style="--at:0">{s.aboutPageTitle} · timking.org</p>
+      <div class="abh-title">
+        <BigTitle as="h1" text={s.hello} size="xl" at={80} />
+        <p class="abh-sig reveal" style="--at:650" aria-hidden="true">Tim King</p>
+      </div>
+      {doc?.intro && <div class="abh-lead reveal" style="--at:800" set:html={doc.intro} />}
+      {
+        contact.length > 0 && (
+          <div class="abh-contact reveal" style="--at:950">
+            {contact.map((c) => (
+              <a
+                class="pill pill--white"
+                href={c.href}
+                target={c.external ? '_blank' : undefined}
+                rel={c.external ? 'noopener noreferrer' : undefined}
+              >
+                <Icon name={c.icon} size={18} />
+                {c.label}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <div class="wrap">
+    <ul class="stats" aria-label={s.statLine(apps.length, platformsOf(apps).length)}>
+      {
+        stats.map((st, i) => (
+          <li class="stat reveal" style={`--i:${i}`}>
+            <span class="stat-n display" data-scramble>
+              {st.n}
+            </span>
+            <span class="stat-l mono">{st.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      doc && doc.sections.length > 0 && (
+        <section class="sec" aria-label={s.aboutPageTitle}>
+          <div class="cards">
+            {doc.sections.map((sec, i) => (
+              <article class="card reveal" style={`--i:${i % 2}`}>
+                <span class="card-n mono">{String(i + 1).padStart(2, '0')}</span>
+                <h2 class="card-t">{sec.title}</h2>
+                <div class="prose" set:html={sec.html} />
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="sec" aria-labelledby="the-apps">
+      <div class="cream shelf reveal">
+        <div class="shelf-head">
+          <h2 class="display d-md" id="the-apps">{s.theApps}</h2>
+          <p class="shelf-sig" aria-hidden="true">Tim King</p>
+        </div>
+        <ul class="shelf-list">
+          {
+            apps.map((a) => (
+              <li>
+                <a class="shelf-app" href={localePath(lang, `/apps/${a.slug}`)}>
+                  <AppIcon app={a} size={56} />
+                  <span class="shelf-text">
+                    <span class="shelf-name">{a.name}</span>
+                    <span class="shelf-tag">{pick(a.tagline, lang)}</span>
+                  </span>
+                  <Icon name="arrow-right" size={18} class="shelf-go" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { playIntro } from '../scripts/motion';
+  const el = document.querySelector<HTMLElement>('.abh[data-intro]');
+  if (el) Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 700))]).then(() => playIntro(el));
+</script>
+
+<style>
+  /* ── Hero ── */
+  .abh {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(120px, 16vw, 200px) clamp(56px, 8vw, 96px);
+    text-align: center;
+  }
+  .abh-sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .g1 {
+    width: min(1100px, 140vw);
+    aspect-ratio: 1;
+    left: 50%;
+    top: 62%;
+    translate: -50% -50%;
+    --halo: rgba(120, 80, 255, 0.34);
+  }
+  .g2 {
+    width: min(620px, 90vw);
+    aspect-ratio: 1;
+    right: -12%;
+    top: -18%;
+    --halo: rgba(185, 166, 255, 0.2);
+  }
+  .abh-in {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .abh-kick {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-2);
+    margin-bottom: 22px;
+  }
+  .abh-title {
+    position: relative;
+  }
+  /* Neon handwriting laid across the bottom of the title, as on a poster */
+  .abh-sig {
+    position: absolute;
+    right: -0.3em;
+    bottom: -0.62em;
+    font-family: var(--font-script);
+    font-size: clamp(56px, 8vw, 120px);
+    line-height: 1;
+    color: #fff;
+    white-space: nowrap;
+    rotate: -8deg;
+    pointer-events: none;
+    text-shadow:
+      0 0 6px rgba(255, 255, 255, 0.9),
+      0 0 18px rgba(214, 196, 255, 0.85),
+      0 0 42px rgba(150, 110, 255, 0.75);
+  }
+  :global(html.js) .abh-sig.reveal:not(.is-in) {
+    transform: translateY(20px) scale(0.92);
+  }
+  /* Narrow screens: the title fills the width, so the signature sits under it instead. */
+  @media (max-width: 760px) {
+    .abh-sig {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      margin-top: -0.12em;
+      font-size: clamp(56px, 17vw, 84px);
+    }
+  }
+  .abh-lead {
+    max-width: 34em;
+    margin-top: clamp(24px, 7.5vw, 108px);
+    font-size: clamp(19px, 1.9vw, 24px);
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  .abh-contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+  }
+
+  /* ── Numbers ── */
+  .stats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    border-block: 1px solid var(--line);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: clamp(24px, 3.5vw, 40px) 12px;
+  }
+  .stat + .stat {
+    box-shadow: inset 1px 0 0 var(--line);
+  }
+  .stat-n {
+    font-size: clamp(56px, 7vw, 96px);
+    line-height: 0.9;
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+  .stat-l {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-2);
+  }
+  @media (max-width: 520px) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stat + .stat {
+      box-shadow: none;
+    }
+    .stat:nth-child(even) {
+      box-shadow: inset 1px 0 0 var(--line);
+    }
+    .stat:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  /* ── Notes ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 760px) {
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .card {
+    position: relative;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: var(--r-card);
+    padding: clamp(24px, 3vw, 36px);
+    transition: background-color var(--dur-1) var(--ease);
+  }
+  .card:hover {
+    background: var(--glass-2);
+  }
+  .card-n {
+    color: var(--lilac);
+  }
+  .card-t {
+    margin: 14px 0 14px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: clamp(28px, 2.8vw, 38px);
+    line-height: 1;
+  }
+  :global(:lang(zh)) .card-t {
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: 24px;
+  }
+  .card .prose {
+    font-size: 16px;
+  }
+
+  /* ── The apps (cream shelf) ── */
+  .shelf {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(28px, 4vw, 56px);
+  }
+  .shelf-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: clamp(20px, 3vw, 32px);
+  }
+  .shelf-sig {
+    font-family: var(--font-script);
+    font-size: clamp(56px, 7vw, 104px);
+    line-height: 0.8;
+    rotate: -6deg;
+    white-space: nowrap;
+  }
+  .shelf-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid rgba(23, 18, 31, 0.14);
+  }
+  .shelf-app {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 4px;
+    border-bottom: 1px solid rgba(23, 18, 31, 0.14);
+    color: var(--ink);
+  }
+  .shelf-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+  .shelf-name {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1;
+  }
+  .shelf-tag {
+    color: rgba(23, 18, 31, 0.7);
+    font-size: 15px;
+  }
+  .shelf-app :global(.shelf-go) {
+    flex-shrink: 0;
+    transition: transform var(--dur-2) var(--ease);
+  }
+  .shelf-app:hover :global(.shelf-go) {
+    transform: translateX(6px);
+  }
+  @media (max-width: 560px) {
+    .shelf-sig {
+      display: none;
+    }
+  }
+</style>

@@ -86,7 +86,7 @@ const altPath = path !== null ? localePath(altLang, path) : null;
   </head>
   <body>
     <a class="skip-link" href="#main">{s.skip}</a>
-    <Header lang={lang} altPath={altPath} />
+    <Header lang={lang} altPath={altPath} page={path} />
     <main id="main" style={panelStyle}>
       <slot />
     </main>
