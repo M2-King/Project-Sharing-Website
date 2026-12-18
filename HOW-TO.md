@@ -145,6 +145,18 @@ It downloads each file, checks it matches the recorded SHA-256, uploads it to dl
 changes the link, then commits and pushes. If it stops halfway, run it again: finished files are
 kept. `npm run build` prints a warning when a link is not on dl.timking.org.
 
+### Apps that publish themselves (DayDial)
+
+DayDial's own release workflow (in the DayDial repo) uploads its installers and update feeds to
+`https://dl.timking.org/daydial/` and writes `release.json`. To put that new version on the site:
+
+```bash
+npm run app:import -- daydial
+```
+
+It reads `https://dl.timking.org/daydial/release.json`, adds the version to `app.json` and the
+changelogs, test-builds, commits and pushes. Edit the changelog afterwards if you want nicer words.
+
 ### iPhone / iPad apps: update source
 
 For an app with `"ios": { "bundleId": "…", "minVersion": "17.0" }` in its `app.json`, the site

@@ -42,6 +42,7 @@ npm run app:release <name> <version> <file...>
 | `npm run app:new` | Add an app (see HOW-TO.md) |
 | `npm run app:release` | Publish a version (see HOW-TO.md) |
 | `npm run app:mirror` | Move an app's downloads onto dl.timking.org (see HOW-TO.md) |
+| `npm run app:import` | Add a version an app's own workflow published (DayDial; see HOW-TO.md) |
 | `npm run schema` | Rebuild `app.schema.json` after changing `src/lib/schema.ts` |
 
 Needs Node.js 22 or newer.

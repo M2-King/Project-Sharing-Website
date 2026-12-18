@@ -11,7 +11,8 @@
     "app:new": "tsx scripts/app-new.ts",
     "app:release": "tsx scripts/app-release.ts",
     "schema": "tsx scripts/gen-schema.ts",
-    "app:mirror": "tsx scripts/app-mirror.ts"
+    "app:mirror": "tsx scripts/app-mirror.ts",
+    "app:import": "tsx scripts/app-import.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
