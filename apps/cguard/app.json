@@ -6,8 +6,8 @@
     "zh": "让 C 盘不再爆满。"
   },
   "description": {
-    "en": "C Guard cleans safe junk by itself, shows what is using space, and moves big folders to another drive without breaking anything.",
-    "zh": "C Guard 自动清理安全的垃圾文件，告诉你空间被谁占用，并把大文件夹搬到其他磁盘，而且不会弄坏任何东西。"
+    "en": "C Guard cleans safe junk by itself, shows what is using space, moves big folders to another drive without breaking anything, and updates itself. In English and Chinese.",
+    "zh": "C Guard 自动清理安全的垃圾文件，告诉你空间被谁占用，把大文件夹搬到其他磁盘而且不会弄坏任何东西，还会自动更新。支持中文和英文。"
   },
   "requires": {
     "en": "Windows 10 / 11, 64-bit",
@@ -58,6 +58,24 @@
     }
   ],
   "releases": [
+    {
+      "version": "1.7.4",
+      "date": "2026-12-26",
+      "notes": {
+        "en": "Updates itself again, Chinese / English, Delete with a 20-second undo, Hyper-V VMs handled for you.",
+        "zh": "恢复自动更新、中英双语、删除前 20 秒可撤销、自动处理 Hyper-V 虚拟机。"
+      },
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "CGuardSetup.exe",
+          "url": "https://github.com/M2-King/cguard-update/raw/main/releases/CGuardSetup-1.7.4.exe",
+          "size": 531456,
+          "sha256": "05eced2ba6980c5824b0c1fc3f6c5f7bb33980f4a96951c433070144e0a504d2"
+        }
+      ]
+    },
     {
       "version": "1.6.1",
       "date": "2026-12-17",

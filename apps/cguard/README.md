@@ -18,13 +18,20 @@ Listed under **Needs your OK**. Nothing goes until you click.
 
 - Installers, archives and disk images of 500 MB or more, untouched for 7 days
 - Temp and build folders inside projects (`node_modules`, `.next`, `target` …) of 500 MB or more
+- Your own big folders: desktop folders, screen recordings, AI models, Codex workspaces (Delete or Move)
 - The Recycle Bin, once it passes 1 GB
+
+Deleting is for good (the Recycle Bin is on C too, so it would free nothing). After you confirm, a red
+window counts down **20 seconds** before anything is touched: **Undo** leaves everything as it was.
 
 ## Moves instead of deleting
 
-For things an app still uses: AI model folders, big folders in AppData, screen recordings. C Guard copies
-every file to another fixed drive, checks that each one arrived, then leaves a link in the old place.
-**Move back** undoes it at any time.
+C Guard copies every file to another fixed drive, checks that each one arrived, then leaves a link in the
+old place, so apps keep working. **Move back** undoes it at any time. App data (settings, logins, saves) is
+only ever moved, never deleted.
+
+Folders that hold a Hyper-V virtual machine are handled too: Move takes the VM along with Hyper-V's own
+storage move (it keeps working), Delete turns it off and removes it first.
 
 ## Duplicate model files
 
@@ -37,9 +44,14 @@ copies become hard links to the first one: every folder still has the file, and 
 - Your main folders as a whole: Documents, Desktop, Downloads, AppData
 - Anything that is already a link
 - Your code. Only temp and build folders inside projects
-- OneDrive, iCloud, `.ssh`, Docker and Hyper-V virtual machines
+- OneDrive, iCloud, `.ssh` and Docker
 
 ## On your phone
 
 The **Phone & iPad** page shows drive C on a phone on the same Wi‑Fi, or from anywhere through the relay.
 The phone only looks. Changes happen on the PC.
+
+## Updates itself, in two languages
+
+It checks for a new version every 6 hours and installs it by itself (you can switch that to manual in
+Settings). The window is in English or Chinese, following your system language.
