@@ -59,6 +59,24 @@
   ],
   "releases": [
     {
+      "version": "1.7.5",
+      "date": "2026-12-27",
+      "notes": {
+        "en": "Tested on real Windows: folders with links move, delete handles long paths and locked files, cut-off moves are put back, updates wait for running work.",
+        "zh": "在真 Windows 上测试过：带链接的文件夹能移动，超长路径和被占用文件能删，被打断的移动会自动复原，更新会等任务结束。"
+      },
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "CGuardSetup.exe",
+          "url": "https://github.com/M2-King/cguard-update/raw/main/releases/CGuardSetup-1.7.5.exe",
+          "size": 538624,
+          "sha256": "022187636b1ea93e4b58628bf330f0ba12c8097b38adde52a7afd5ab35379a9a"
+        }
+      ]
+    },
+    {
       "version": "1.7.4",
       "date": "2026-12-26",
       "notes": {

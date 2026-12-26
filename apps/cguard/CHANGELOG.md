@@ -1,3 +1,14 @@
+## 1.7.5 — 2026-12-27
+
+Every change below was checked on a real Windows PC (45 automated checks, from install to uninstall).
+
+- Folders with junctions or symbolic links inside can be moved; the links stay links and keep working.
+- Delete works with very long paths, read-only files and folders. If an app holds a file open, it says which
+  file and why, keeps the item in the list, and works once the app is closed.
+- Moving a folder an app has open waits for the app instead of failing.
+- A move cut off by a restart, a crash or a power cut is put back by itself (or finished, if it was almost done).
+- Updates and Setup wait until a move or delete is finished, so nothing is cut off halfway.
+
 ## 1.7.4 — 2026-12-26
 
 - Updates itself again: it checks every 6 hours and installs new versions by itself (Settings › Updates).
