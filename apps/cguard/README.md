@@ -38,13 +38,18 @@ storage move (it keeps working), Delete turns it off and removes it first.
 Model files saved twice (`.safetensors`, `.gguf` …) are compared byte for byte with SHA-256. The extra
 copies become hard links to the first one: every folder still has the file, and the space comes back.
 
-## Never touches
+## Deletes only after you read what it is
 
-- Windows, Program Files and ProgramData
-- Your main folders as a whole: Documents, Desktop, Downloads, AppData
-- Anything that is already a link
-- Your code. Only temp and build folders inside projects
-- OneDrive, iCloud, `.ssh` and Docker
+Big things that are not junk (1 GB or more): Claude and Codex data, Docker, Rust, Scoop, programs, Microsoft Store
+apps, OneDrive and iCloud folders, your code projects, and folders C Guard moved. Before anything goes, C Guard says
+what it is, what you lose and whether it comes back (cloud folders in red, code projects with their GitHub address).
+Then you type the folder name, then the 20-second window. Agents can't delete these.
+
+## Never deletes
+
+- Windows itself (C:\Windows, boot and recovery files, ProgramData\Microsoft, WindowsApps) and C Guard
+- Whole main folders: a drive, your user folder, Documents, Desktop, Downloads, AppData, Program Files, ProgramData.
+  Folders inside them can be deleted.
 
 ## On your phone
 

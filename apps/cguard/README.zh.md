@@ -35,13 +35,16 @@ App 数据（设置、登录、存档）只会移动，绝不删除。
 保存了两份的模型文件（`.safetensors`、`.gguf` 等）会用 SHA-256 逐字节比对。多余的副本变成指向第一份的硬链接：
 每个文件夹里仍然有这个文件，空间也腾出来了。
 
-## 绝不碰的东西
+## 看清楚是什么才删
 
-- Windows、Program Files 和 ProgramData
-- 整个主文件夹：文档、桌面、下载、AppData
-- 已经是链接的内容
-- 你的代码。只处理项目里的临时和构建文件夹
-- OneDrive、iCloud、`.ssh` 和 Docker
+不是垃圾的大东西（1 GB 以上）：Claude 和 Codex 的数据、Docker、Rust、Scoop、程序、应用商店应用、OneDrive 和 iCloud
+文件夹、你的代码项目，以及 C Guard 移走的文件夹。删之前先说明这是什么、删了会怎样、能不能找回（云同步文件夹用红字提醒，
+代码项目显示 GitHub 地址）。然后要输入文件夹名，最后还有 20 秒可撤销。Agent 不能删这些。
+
+## 绝不删除
+
+- Windows 本身（C:\Windows、启动和恢复文件、ProgramData\Microsoft、WindowsApps）和 C Guard 自己
+- 整个主文件夹：整个磁盘、用户文件夹、文档、桌面、下载、AppData、Program Files、ProgramData。它们里面的文件夹可以删。
 
 ## 在手机上查看
 

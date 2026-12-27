@@ -59,6 +59,24 @@
   ],
   "releases": [
     {
+      "version": "1.7.6",
+      "date": "2026-12-27",
+      "notes": {
+        "en": "Things that were never touched can be deleted after C Guard explains them and you type the folder name; Windows and whole main folders stay protected.",
+        "zh": "以前「永远不碰」的东西现在可以删：先说明清楚、再输入文件夹名确认；Windows 和整个主文件夹仍受保护。"
+      },
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "CGuardSetup.exe",
+          "url": "https://github.com/M2-King/cguard-update/raw/main/releases/CGuardSetup-1.7.6.exe",
+          "size": 548352,
+          "sha256": "d21440dba4f21f8cc4e578f5a7c3ff7c5a965b6aec4d327345481c08966afc4b"
+        }
+      ]
+    },
+    {
       "version": "1.7.5",
       "date": "2026-12-27",
       "notes": {

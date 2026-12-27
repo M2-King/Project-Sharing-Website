@@ -1,3 +1,16 @@
+## 1.7.6 — 2026-12-27
+
+Checked on a real Windows PC: 56 automated checks, from install to uninstall.
+
+- Big things that used to be "never touched" can now be deleted (1 GB or more, listed in Needs your OK): Claude and
+  Codex data, Docker, Rust, Scoop, programs in Program Files, shared data in ProgramData, Microsoft Store apps,
+  OneDrive and iCloud folders, your code projects, and folders C Guard moved.
+- Before anything goes, C Guard says what it is, what you lose and whether it comes back. Cloud folders are marked
+  in red (deleting there deletes in the cloud too), code projects show their GitHub address or warn when there is
+  no other copy. Then you type the folder name, then the 20-second window. Agents can't delete these.
+- Still never deleted: Windows itself, C Guard, and whole main folders (a drive, your user folder, Documents,
+  Desktop, AppData, Program Files, ProgramData…). Folders inside them can be deleted.
+
 ## 1.7.5 — 2026-12-27
 
 Every change below was checked on a real Windows PC (45 automated checks, from install to uninstall).
