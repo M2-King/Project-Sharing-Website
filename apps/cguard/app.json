@@ -59,6 +59,24 @@
   ],
   "releases": [
     {
+      "version": "1.7.7",
+      "date": "2026-12-27",
+      "notes": {
+        "en": "App data in AppData can be deleted too (explained first, name typed, 20-second window); Move still keeps the app working.",
+        "zh": "AppData 里的 App 数据也能删了（先说明、输入文件夹名、20 秒可撤销）；移动仍然能让 app 照常使用。"
+      },
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "CGuardSetup.exe",
+          "url": "https://github.com/M2-King/cguard-update/raw/main/releases/CGuardSetup-1.7.7.exe",
+          "size": 548864,
+          "sha256": "86520b3af4d763e71f1340e443ffe120a50d2df3940897b55940d2cac36487c5"
+        }
+      ]
+    },
+    {
       "version": "1.7.6",
       "date": "2026-12-27",
       "notes": {

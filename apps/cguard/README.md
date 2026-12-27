@@ -28,7 +28,7 @@ window counts down **20 seconds** before anything is touched: **Undo** leaves ev
 
 C Guard copies every file to another fixed drive, checks that each one arrived, then leaves a link in the
 old place, so apps keep working. **Move back** undoes it at any time. App data (settings, logins, saves) is
-only ever moved, never deleted.
+best moved; it can also be deleted after C Guard explains what is lost and you type the folder name.
 
 Folders that hold a Hyper-V virtual machine are handled too: Move takes the VM along with Hyper-V's own
 storage move (it keeps working), Delete turns it off and removes it first.

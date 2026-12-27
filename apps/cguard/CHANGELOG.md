@@ -1,3 +1,10 @@
+## 1.7.7 — 2026-12-27
+
+Checked on a real Windows PC: 57 automated checks.
+
+- App data (folders of 2 GB or more in AppData, like CapCut or your own apps) can now be deleted too. Move still
+  keeps the app working; Delete says what is lost, needs the folder name typed, then the 20-second window.
+
 ## 1.7.6 — 2026-12-27
 
 Checked on a real Windows PC: 56 automated checks, from install to uninstall.
