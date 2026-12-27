@@ -4,12 +4,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "timking",
   "compatibility_date": "2026-12-01",
-  // Server side for /api/* only (the feedback form). Everything else is a static file.
+  // Server side for /api/* (the feedback form) and /c/*, /pair (C Guard phone pages). Everything else is a static file.
   "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    // /c/* and /pair: C Guard phone pages, passed through to the C Guard relay (see worker/index.ts).
+    "run_worker_first": ["/api/*", "/c", "/c/*", "/pair"],
     // Unknown address → the nearest 404.html (so /zh/... gets the Chinese one), with status 404.
     "not_found_handling": "404-page",
     // /about serves about.html; /about/ redirects to /about (matches trailingSlash: 'never').

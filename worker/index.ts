@@ -159,9 +159,40 @@ async function feedback(request: Request, env: Env): Promise<Response> {
   return json(200, { ok: true, delivered: results.filter((r) => r.delivered).length });
 }
 
+/** C Guard phone pages, through Cloudflare: timking.org/c/… is the C Guard relay (cguard.timking.org/…).
+ *  Phones only need to reach Cloudflare, so this works even where a phone's DNS can't find the server.
+ *  timking.org/pair is the short address the PC shows next to the pairing code. */
+const CGUARD_RELAY = 'https://cguard.timking.org';
+async function cguard(request: Request, url: URL): Promise<Response> {
+  if (url.pathname === '/pair' || url.pathname === '/c') {
+    return Response.redirect(`${url.origin}/c/${url.pathname === '/pair' ? 'pair' : ''}${url.search}`, 302);
+  }
+  const target = CGUARD_RELAY + url.pathname.slice(2) + url.search;   // /c/x -> /x
+  const headers = new Headers();
+  for (const name of ['accept', 'accept-language', 'content-type', 'content-encoding', 'user-agent', 'x-cguard', 'x-cguard-key', 'x-cguard-push']) {
+    const v = request.headers.get(name);
+    if (v) headers.set(name, v);
+  }
+  headers.set('x-forwarded-for', request.headers.get('cf-connecting-ip') || '');
+  const init: RequestInit = { method: request.method, headers, redirect: 'manual' };
+  if (request.method !== 'GET' && request.method !== 'HEAD') init.body = await request.arrayBuffer();
+  let res: Response;
+  try {
+    res = await fetch(target, init);
+  } catch {
+    return new Response('C Guard server is not reachable right now.', { status: 502, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
+  const out = new Headers(res.headers);
+  const loc = out.get('location');
+  if (loc && loc.startsWith('/')) out.set('location', '/c' + loc);   // relay redirects stay under /c
+  return new Response(res.body, { status: res.status, headers: out });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    if (pathname === '/pair' || pathname === '/c' || pathname.startsWith('/c/')) return cguard(request, url);
     if (pathname === '/api/feedback') return feedback(request, env);
     if (pathname === '/api/status') return status(env);
     if (pathname.startsWith('/api/')) return json(404, { error: 'not found' });
