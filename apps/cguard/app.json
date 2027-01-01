@@ -59,6 +59,24 @@
   ],
   "releases": [
     {
+      "version": "1.7.8",
+      "date": "2027-01-01",
+      "notes": {
+        "en": "Finds new big things: rescans when drive C loses 5 GB, lists big or fast-growing folders of any kind, Clean now for a big Temp folder; pair a phone with a 6-character code.",
+        "zh": "能发现新冒出来的大东西：C 盘少了 5 GB 自动重扫，很大或涨得快的文件夹都会列出来，临时文件夹可一键清理；手机可用 6 位配对码连接。"
+      },
+      "files": [
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "label": "CGuardSetup.exe",
+          "url": "https://github.com/M2-King/cguard-update/raw/main/releases/CGuardSetup-1.7.8.exe",
+          "size": 553984,
+          "sha256": "51a26854769261961b4be5368d0de96ff18ede99fb93c88bd023935158627b78"
+        }
+      ]
+    },
+    {
       "version": "1.7.7",
       "date": "2026-12-27",
       "notes": {
@@ -127,24 +145,6 @@
           "url": "https://dl.timking.org/cguard/1.7.4/CGuardSetup-1.7.4.exe",
           "size": 531456,
           "sha256": "05eced2ba6980c5824b0c1fc3f6c5f7bb33980f4a96951c433070144e0a504d2"
-        }
-      ]
-    },
-    {
-      "version": "1.6.1",
-      "date": "2026-12-17",
-      "notes": {
-        "en": "Updates now come from this site. The built-in updater is gone.",
-        "zh": "更新改为从本站下载，移除了内置更新器。"
-      },
-      "files": [
-        {
-          "platform": "windows",
-          "arch": "x64",
-          "label": "CGuardSetup.zip",
-          "url": "https://dl.timking.org/cguard/1.6.1/CGuardSetup.zip",
-          "size": 490348,
-          "sha256": "d86d28d898d5075cecbc375bd11af6f89bbeafda0b4ee191e62d938146353e71"
         }
       ]
     }

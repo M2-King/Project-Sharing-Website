@@ -1,3 +1,17 @@
+## 1.7.8 — 2027-01-01
+
+Checked on a real Windows PC: 63 automated checks.
+
+- New big things no longer go unseen. C Guard scans again by itself when drive C has lost 5 GB since the last scan,
+  and every 6 hours (was once a day). Needs your OK shows when the last scan was, with Scan now next to it.
+- Folders that fit no known kind are listed when they are big (10 GB or more, like C:\Projects or Documents\Renders)
+  or grew fast (3 GB or more since the last scan, marked with how much). Move keeps them working; Delete explains
+  itself and needs the folder name typed; Open folder shows what is inside.
+- A big Temp folder (5 GB or more) gets Clean now: every temporary file not in use right now is removed.
+- Edge / WebView2 (C Guard's own window needs it) and Windows' installer cache (Package Cache) are never deleted.
+- Phone & iPad: pair with a 6-character code at timking.org/pair. Phones go through Cloudflare, so they open even
+  when their network can't find the C Guard server.
+
 ## 1.7.7 — 2026-12-27
 
 Checked on a real Windows PC: 57 automated checks.
